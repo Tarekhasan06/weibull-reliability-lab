@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weibull Reliability Lab Pro v3.0 — Interactive Life-Data & Failure Modeling</title>
+<style>
+  :root {
+    --bg: #0a1020;
+    --bg-grid: rgba(56, 189, 248, 0.045);
+    --panel: #111b30;
+    --panel-2: #0e1629;
+    --panel-3: #16233d;
+    --border: #23324f;
+    --border-hi: #334a73;
+    --text: #e8eefb;
+    --muted: #a3b2cf;
+    --dim: #6f82a6;
+    --cyan: #38bdf8;
+    --amber: #fbbf24;
+    --emerald: #34d399;
+    --red: #f87171;
+    --violet: #a78bfa;
+    --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, ui-monospace, SFMono-Regular, monospace;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Okabe-Ito Colorblind-Safe Palette Override */
+  body.cb-safe {
+    --emerald: #56b4e9;
+    --red: #d55e00;
+    --cyan: #009e73;
+    --amber: #e69f00;
+    --violet: #cc79a7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell { display: flex; min-height: 100vh; width: 100%; }
+
+  /* Sticky Left Sidebar */
+  .sidebar {
+    width: 278px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #0d1527 0%, #090f1d 100%);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 60;
+    overflow-y: auto;
+    transition: transform 0.22s ease;
+  }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 8, 18, 0.65);
+    z-index: 55;
+  }
+  .sidebar-backdrop.open { display: block; }
+
+  .brand { padding: 16px 18px 12px; border-bottom: 1px solid var(--border); }
+  .brand-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+  .brand p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .nav-list { padding: 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .nav-btn {
+    display: flex; align-items: flex-start; gap: 9px; width: 100%; text-align: left;
+    background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm);
+    padding: 8px 9px; color: var(--muted); cursor: pointer; transition: all 0.15s ease; font-family: inherit;
+  }
+  .nav-btn:hover { background: rgba(56, 189, 248, 0.07); color: var(--text); border-color: rgba(56, 189, 248, 0.18); }
+  .nav-btn.active {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(56, 189, 248, 0.04));
+    border-color: rgba(56, 189, 248, 0.45); color: #fff;
+  }
+  .nav-num {
+    width: 21px; height: 21px; border-radius: 6px; background: var(--panel-3); border: 1px solid var(--border-hi);
+    display: flex; align-items: center; justify-content: center; font-family: var(--font-mono);
+    font-size: 11px; font-weight: 700; color: var(--cyan); flex-shrink: 0; margin-top: 1px;
+  }
+  .nav-btn.active .nav-num { background: var(--cyan); color: #061224; border-color: var(--cyan); }
+  .nav-text { flex: 1; min-width: 0; }
+  .nav-title { font-size: 12px; font-weight: 600; line-height: 1.25; }
+  .nav-sub { font-size: 10.5px; color: var(--dim); margin-top: 1px; line-height: 1.2; }
+  .nav-check { font-size: 11.5px; color: var(--emerald); opacity: 0; transition: opacity 0.2s; flex-shrink: 0; }
+  .nav-btn.visited .nav-check { opacity: 1; }
+
+  .sidebar-footer { padding: 12px 16px; border-top: 1px solid var(--border); background: rgba(10, 16, 32, 0.65); }
+  .prog-row { margin-bottom: 8px; }
+  .prog-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 3px; font-family: var(--font-mono); }
+  .prog-track { height: 6px; background: #17233b; border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+  .prog-fill.cyan { background: linear-gradient(90deg, #0284c7, var(--cyan)); }
+  .prog-fill.emerald { background: linear-gradient(90deg, #059669, var(--emerald)); }
+  .kbd-hints { font-size: 10px; color: var(--dim); display: flex; flex-wrap: wrap; gap: 5px 8px; margin-top: 6px; }
+  kbd { font-family: var(--font-mono); font-size: 9.5px; background: var(--panel-3); border: 1px solid var(--border-hi); border-radius: 4px; padding: 1px 4px; color: var(--text); }
+
+  /* Main Area */
+  .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+  /* Sticky Top Bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(10, 16, 32, 0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .top-left { display: flex; align-items: center; gap: 10px; }
+  .drawer-btn { display: none; }
+  .breadcrumb { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; font-weight: 500; }
+  .breadcrumb strong { color: #fff; font-weight: 600; }
+  .top-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    background: var(--panel-3); color: var(--text); border: 1px solid var(--border-hi);
+    border-radius: var(--radius-sm); padding: 6px 11px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease; font-family: inherit;
+  }
+  .btn:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.12); color: #fff; }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .btn.active-toggle { background: rgba(56, 189, 248, 0.22); border-color: var(--cyan); color: var(--cyan); }
+  .btn.sm { padding: 4px 8px; font-size: 11.5px; }
+
+  .speed-select {
+    background: var(--panel-3); color: var(--text); border: 1px solid var(--border-hi);
+    border-radius: var(--radius-sm); padding: 4px 7px; font-family: var(--font-mono); font-size: 11.5px; cursor: pointer;
+  }
+
+  .mode-toggle { display: inline-flex; background: var(--panel-2); border: 1px solid var(--border-hi); border-radius: var(--radius-sm); padding: 2px; }
+  .mode-btn {
+    border: none; background: transparent; color: var(--muted); padding: 4px 9px;
+    font-size: 11.5px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .mode-btn.active { background: var(--cyan); color: #061224; }
+  .mode-btn.exam.active { background: var(--amber); color: #1c1202; }
+
+  /* Content */
+  .content { padding: 20px 22px 64px; max-width: 1360px; width: 100%; margin: 0 auto; }
+  .module-pane { display: none; animation: fadeIn 0.2s ease; }
+  .module-pane.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards & Callouts */
+  .card {
+    background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .card-title { font-size: 15px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .card-sub { font-size: 12px; color: var(--muted); }
+
+  .callout {
+    border-radius: var(--radius); padding: 13px 16px; margin-bottom: 16px;
+    border: 1px solid var(--border); background: rgba(17, 27, 48, 0.85);
+  }
+  .callout.big-idea { border-left: 4px solid var(--cyan); background: linear-gradient(90deg, rgba(56, 189, 248, 0.1), rgba(17, 27, 48, 0.85) 45%); }
+  .callout.hint-exam { border-left: 4px solid var(--amber); background: linear-gradient(90deg, rgba(251, 191, 36, 0.11), rgba(17, 27, 48, 0.85) 45%); }
+  .callout.warn-box { border-left: 4px solid var(--red); background: linear-gradient(90deg, rgba(248, 113, 113, 0.15), rgba(17, 27, 48, 0.9) 50%); }
+  .callout.bridge-box { border-left: 4px solid var(--violet); background: linear-gradient(90deg, rgba(167, 139, 250, 0.13), rgba(17, 27, 48, 0.88) 50%); }
+  body.mode-concept .hint-exam { display: none !important; }
+  .callout-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+  .callout.big-idea .callout-title { color: var(--cyan); }
+  .callout.hint-exam .callout-title { color: var(--amber); }
+  .callout.warn-box .callout-title { color: var(--red); }
+  .callout.bridge-box .callout-title { color: var(--violet); }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+  .grid-sidebar { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+
+  /* KPI Cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 9px; margin-bottom: 12px; }
+  .kpi { background: rgba(10, 16, 32, 0.68); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 11px; }
+  .kpi-label { font-size: 10.5px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .kpi-val { font-family: var(--font-mono); font-size: 17px; font-weight: 700; margin-top: 2px; color: #fff; }
+  .kpi-note { font-size: 10px; color: var(--dim); margin-top: 2px; }
+  .c-cyan { color: var(--cyan) !important; }
+  .c-amber { color: var(--amber) !important; }
+  .c-emerald { color: var(--emerald) !important; }
+  .c-red { color: var(--red) !important; }
+  .c-violet { color: var(--violet) !important; }
+
+  /* Controls */
+  .ctrl-group { margin-bottom: 11px; }
+  .ctrl-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 4px; }
+  .ctrl-val { font-family: var(--font-mono); font-weight: 700; color: var(--cyan); background: rgba(56, 189, 248, 0.1); padding: 1px 7px; border-radius: 5px; font-size: 11.5px; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; height: 6px; background: #1b2a47; border-radius: 999px; }
+  input[type="number"], input[type="text"] {
+    background: #0a1020; border: 1px solid var(--border-hi); color: #fff; border-radius: 6px;
+    padding: 5px 8px; font-family: var(--font-mono); font-size: 12.5px; width: 110px;
+  }
+  input[type="number"]:focus, input[type="text"]:focus { outline: none; border-color: var(--cyan); }
+
+  .beta-track-marks {
+    display: flex; justify-content: space-between; font-size: 9.5px; color: var(--dim);
+    margin-top: 3px; font-family: var(--font-mono);
+  }
+
+  /* Chips & Subtabs */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    background: rgba(22, 35, 61, 0.9); border: 1px solid var(--border-hi); color: var(--text);
+    border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 500; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .chip:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); color: #fff; }
+  .chip.active { background: rgba(56, 189, 248, 0.22); border-color: var(--cyan); color: var(--cyan); font-weight: 600; }
+
+  .subtabs { display: inline-flex; gap: 5px; background: var(--panel-2); border: 1px solid var(--border); padding: 4px; border-radius: var(--radius-sm); margin-bottom: 14px; flex-wrap: wrap; }
+  .subtab-btn { border: none; background: transparent; color: var(--muted); padding: 6px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .subtab-btn.active { background: var(--panel-3); color: var(--cyan); box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35); }
+  .subtab-pane { display: none; }
+  .subtab-pane.active { display: block; }
+
+  /* Canvases */
+  .canvas-box { background: #080e1c; border: 1px solid var(--border); border-radius: var(--radius-sm); position: relative; overflow: hidden; width: 100%; }
+  .canvas-box canvas { display: block; width: 100%; height: 100%; }
+  .canvas-caption { font-size: 11px; color: var(--muted); margin-top: 5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+
+  /* Equations & Symbols */
+  .eq {
+    font-family: var(--font-mono); font-size: 12px; background: rgba(8, 14, 28, 0.85);
+    border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 12px;
+    margin-bottom: 9px; color: var(--text); line-height: 1.6; cursor: help; transition: border-color 0.15s; overflow-x: auto;
+  }
+  .eq:hover { border-color: var(--cyan); }
+  .eq-label { font-family: var(--font-sans); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); display: block; margin-bottom: 2px; }
+  .sym { border-bottom: 1.5px dotted var(--cyan); cursor: pointer; font-weight: 600; color: var(--cyan); padding: 0 1px; }
+  .sym:hover { background: rgba(56, 189, 248, 0.15); border-radius: 3px; }
+  .sym-btn {
+    display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px;
+    border-radius: 50%; border: 1px solid var(--border-hi); background: var(--panel-3);
+    color: var(--cyan); font-size: 10px; font-weight: 700; cursor: pointer; vertical-align: middle; margin-left: 3px;
+  }
+  .sym-btn:hover { background: var(--cyan); color: #061224; }
+
+  /* Floating Tooltip & Draggable/Dockable Intuition Card */
+  #eq-tooltip {
+    position: fixed; z-index: 100; pointer-events: none; background: rgba(11, 18, 34, 0.97);
+    border: 1px solid var(--cyan); border-radius: 10px; padding: 10px 13px; max-width: 320px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.55); display: none; font-size: 12px;
+  }
+  #eq-tooltip .tt-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan); font-weight: 700; margin-bottom: 5px; }
+  #eq-tooltip .tt-row { display: flex; gap: 8px; margin-bottom: 3px; align-items: baseline; }
+  #eq-tooltip .tt-sym { font-family: var(--font-mono); font-weight: 700; color: var(--amber); min-width: 44px; }
+
+  #intuition-card {
+    position: fixed; right: 20px; bottom: 20px; width: 335px; z-index: 110;
+    background: linear-gradient(180deg, #13203b, #0c1426); border: 1px solid var(--cyan);
+    border-radius: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); display: none;
+  }
+  #intuition-card.docked { width: auto; min-width: 200px; }
+  #intuition-card.docked .ic-body { display: none; }
+  .ic-head {
+    padding: 9px 12px; background: rgba(56, 189, 248, 0.12); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; cursor: move; border-radius: 12px 12px 0 0; gap: 8px;
+  }
+  .ic-sym { font-family: var(--font-mono); font-size: 15px; font-weight: 800; color: var(--cyan); }
+  .ic-actions { display: flex; gap: 4px; }
+  .ic-icon-btn { background: transparent; border: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+  .ic-icon-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+  .ic-body { padding: 12px 13px; font-size: 12px; }
+  .ic-live { font-family: var(--font-mono); font-size: 11.5px; background: rgba(8, 14, 28, 0.8); border: 1px solid var(--border); padding: 6px 8px; border-radius: 6px; margin: 7px 0; color: var(--emerald); }
+  .ic-alias { font-size: 11px; color: var(--violet); background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.25); padding: 5px 8px; border-radius: 6px; margin-top: 6px; }
+  .ic-rel { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+
+  /* Tables */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: rgba(8, 14, 28, 0.55); }
+  td.mono, th.mono { font-family: var(--font-mono); }
+  tr.clickable { cursor: pointer; transition: background 0.14s; }
+  tr.clickable:hover { background: rgba(56, 189, 248, 0.1); }
+  tr.active-row { background: rgba(56, 189, 248, 0.18); }
+
+  /* POE Micro-Challenge & Tour */
+  .poe-box {
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.09), rgba(17, 27, 48, 0.92));
+    border: 1px solid rgba(251, 191, 36, 0.35); border-radius: var(--radius); padding: 13px 15px; margin-bottom: 14px;
+  }
+  .tour-box {
+    background: linear-gradient(90deg, rgba(167, 139, 250, 0.14), rgba(17, 27, 48, 0.92));
+    border: 1px solid rgba(167, 139, 250, 0.45); border-radius: var(--radius); padding: 12px 15px; margin-bottom: 14px; display: none;
+  }
+  .tour-box.open { display: block; }
+
+  /* Spotlight Fraction Box */
+  .spotlight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .spot-card { background: rgba(8,14,28,0.8); border: 1px solid var(--border-hi); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .spot-frac { font-family: var(--font-mono); font-size: 13px; font-weight: 700; margin-top: 4px; }
+
+  /* Exam Solver & Hints */
+  .prob-card { background: rgba(8, 14, 28, 0.65); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px 15px; margin-bottom: 13px; }
+  .prob-inputs { display: flex; flex-wrap: wrap; gap: 10px; margin: 9px 0; align-items: center; }
+  .prob-field { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .prob-res { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; }
+  .hint-ladder { margin-top: 9px; display: flex; flex-direction: column; gap: 6px; }
+  .hint-step {
+    padding: 8px 11px; background: rgba(56, 189, 248, 0.06); border-left: 3px solid var(--cyan);
+    border-radius: 6px; font-size: 12px; display: none;
+  }
+  .hint-step.open { display: block; }
+
+  /* Concept Map */
+  .cmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+  .cmap-node {
+    background: rgba(10,16,32,0.8); border: 1px solid var(--border-hi); border-radius: var(--radius-sm);
+    padding: 11px; cursor: pointer; transition: all 0.15s; text-align: left; color: var(--text); font-family: inherit;
+  }
+  .cmap-node:hover { border-color: var(--cyan); transform: translateY(-2px); background: rgba(56,189,248,0.1); }
+
+  /* Print 1-Page Study Sheet */
+  #print-sheet { display: none; }
+  @media print {
+    body { background: #fff !important; color: #111 !important; font-size: 11pt; }
+    .app-shell, #intuition-card, #eq-tooltip, .sidebar-backdrop { display: none !important; }
+    #print-sheet { display: block !important; padding: 10px; }
+    #print-sheet h1 { font-size: 18pt; margin-bottom: 4px; color: #000; }
+    #print-sheet h2 { font-size: 13pt; margin: 12px 0 6px; border-bottom: 1.5px solid #333; padding-bottom: 2px; color: #000; }
+    #print-sheet table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+    #print-sheet th, #print-sheet td { border: 1px solid #999; padding: 5px 7px; color: #000; background: #fff !important; }
+    #print-sheet .ps-note { background: #f4f6f9; border: 1px solid #bbb; padding: 8px; margin-bottom: 8px; font-size: 10pt; }
+  }
+
+  /* Responsive Split-Screen (< 1024px) */
+  @media (max-width: 1024px) {
+    .sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0;
+      transform: translateX(-100%);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .drawer-btn { display: inline-flex; }
+    .grid-sidebar, .grid-2, .grid-3, .grid-4, .spotlight-grid { grid-template-columns: 1fr; }
+    .content { padding: 14px 12px 54px; }
+  }
+
+.learn {border:1px solid var(--border-hi);border-radius:12px;padding:15px 17px;margin:0 0 16px;background:var(--panel);font-size:14px;line-height:1.65}
+.learn h2 {font-size:18px;color:var(--cyan);margin-bottom:7px}.learn p {margin:6px 0}.learn strong {color:var(--text)}.learn .eq {cursor:default;font-size:14px}.learn ol {padding-left:23px}.learn details {margin-top:10px}.learn summary {cursor:pointer;color:var(--cyan);font-weight:600}.learn-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.learn-grid>div {padding:11px;border:1px solid var(--border);border-radius:9px}.study-next {display:flex;justify-content:space-between;gap:12px;margin-top:14px}.btn:disabled {opacity:.45;cursor:not-allowed}.chip:focus-visible,.btn:focus-visible,.nav-btn:focus-visible,input:focus-visible {outline:2px solid var(--cyan);outline-offset:2px}.card-sub {font-size:12.5px}.kpi-label {font-size:11.5px}.eq {font-size:13px}.sym:focus-visible{outline:2px solid var(--cyan)}
+@media(max-width:600px){.topbar{position:relative}.canvas-box{overflow-x:auto}.canvas-box canvas{min-width:480px}.learn{padding:12px}.content{padding:10px}.sidebar{width:min(278px,85vw)}.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}#intuition-card{max-width:calc(100vw - 16px)}}
+</style>
+</head>
+<body class="mode-concept">
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<div class="app-shell">
+  <!-- Left Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-badge">RELIABILITY LAB · v3.0 PRO</span>
+      <h1>Weibull Lab Pro</h1>
+      <p>Zero-to-Engineer Life-Data Simulator</p>
+    </div>
+    <nav class="nav-list" id="nav-list"></nav>
+    <div class="sidebar-footer">
+      <div class="prog-row">
+        <div class="prog-label"><span>Modules explored</span><span id="prog-mod-txt">1/9</span></div>
+        <div class="prog-track"><div class="prog-fill cyan" id="prog-mod-bar" style="width:11%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Exam problems solved</span><span id="prog-exam-txt">0/8</span></div>
+        <div class="prog-track"><div class="prog-fill emerald" id="prog-exam-bar" style="width:0%"></div></div>
+      </div>
+      <div class="kbd-hints">
+        <span><kbd>0</kbd>–<kbd>8</kbd> modules</span>
+        <span><kbd>Space</kbd> play/pause</span>
+        <span><kbd>M</kbd> mode</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="btn sm drawer-btn" id="btn-drawer" aria-label="Toggle Menu">☰ Modules</button>
+        <div class="breadcrumb">
+          <span id="bc-mod">Module 0</span>
+          <span style="color:var(--dim);">›</span>
+          <strong id="bc-title">Welcome, Engineer</strong>
+        </div>
+      </div>
+      <div class="top-controls">
+        <button class="btn sm" id="btn-play-pause" title="Spacebar">▶ Play</button>
+        <button class="btn sm" id="btn-step-one" title="Advance cohort by 1 bin">+1 Step</button>
+        <select class="speed-select" id="sim-speed" title="Simulation Speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+        <div class="mode-toggle" role="group" aria-label="Learning Mode">
+          <button class="mode-btn active" id="mode-concept-btn">📘 Concept</button>
+          <button class="mode-btn exam" id="mode-exam-btn">🎓 Exam Prep</button>
+        </div>
+        <button class="btn sm" id="btn-cb-toggle" title="Okabe-Ito Colorblind-Safe Palette">👁 CB-Safe</button>
+        <button class="btn sm" id="btn-print" title="Print / Export 1-Page Study Sheet">🖨 Study Sheet</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ==================== MODULE 0: WELCOME, ENGINEER ==================== -->
+      <section class="module-pane active" id="mod-0"><div class="learn"><h2>Start here: a learning roadmap</h2><p>Start with a population of 1,000 motors. Learn what survives, why failures change with age, how to calculate a safe lifetime, then compare distributions. Each module includes a concept, a visual experiment and a calculation.</p><div class="learn-grid"><div><b>1–2 · Understand</b><br>R, F, density, hazard, β and θ.</div><div><b>3–5 · Calculate</b><br>Gamma, B-life, burn-in and shifted life.</div><div><b>6–8 · Apply</b><br>System reliability, exam problems and real failure data.</div></div></div>
+        <div class="callout big-idea">
+          <div class="callout-title">🚀 60-Second Onboarding — Welcome, Future Engineer!</div>
+          <p>
+            Before we touch a single Greek letter, let's anchor everything in a real engineering problem:
+            <strong>You just designed a drone motor.</strong> If it fails mid-flight, the drone crashes.
+            Your boss asks: <em>"How long can we guarantee these motors, and how many spares will we need?"</em>
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">1️⃣ What is Reliability?</div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:10px;">
+              Reliability <strong class="c-emerald">R(t)</strong> is simply the <strong>% of units still alive</strong> after running for time <em>t</em>.
+              If 1,000 drone motors start flying and 900 are still running at 500 hours, then <code>R(500 h) = 90%</code>.
+            </p>
+            <div class="eq" data-syms="R,F">
+              <span class="eq-label">Plain-English Translation</span>
+              <span class="c-emerald">R(t)</span> = % Still Alive<br>
+              <span class="c-red">F(t)</span> = % Dead So Far = 1 − R(t)
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">2️⃣ Who was Waloddi Weibull?</div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:10px;">
+              <strong>Waloddi Weibull</strong> (1887–1979) was a Swedish mechanical engineer studying why steel bearings crack and fail.
+              In 1951, he popularized a single flexible 2-dial equation that models almost <em>any</em> hardware failure behavior:
+            </p>
+            <div class="eq" data-syms="beta,theta">
+              <span class="eq-label">The Two Engineering Dials</span>
+              <span class="sym" data-sym="beta">β</span> (Aging Shape): Infant, Random, or Wear-Out?<br>
+              <span class="sym" data-sym="theta">θ</span> (63.2% Benchmark): Typical lifespan scale
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">3️⃣ Why Test Cohorts?</div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:10px;">
+              Even "identical" motors from the same factory never die at the exact same second—microscopic cracks, solder voids, and heat vary.
+              By testing a <strong>cohort</strong> (from 10 prototypes to 1,000 units), we uncover the underlying failure law and make smart design trade-offs.
+            </p>
+            <button class="btn primary" style="width:100%;margin-top:6px;" onclick="App.switchMod(1)">
+              ▶ Start Zero-to-Hero Path (Module 1) →
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🧭 How to Use This Lab</div>
+            <span class="card-sub">Switch between 📘 Concept Mode (Plain-English labels) and 🎓 Exam Prep Mode (Formal notation + traps) anytime in the top bar.</span>
+          </div>
+          <div class="chip-row">
+            <button class="chip" onclick="openIntuitionCard('beta')">Click any dotted symbol like β to open the Symbol Intuition Card</button>
+            <button class="chip" onclick="App.switchMod(8)">Jump to Module 8: Real Lab Data &amp; Master Concept Map</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 1: COHORT LAB ==================== -->
+      <section class="module-pane" id="mod-1"><div class="learn"><h2>One event, two denominators</h2><p>Imagine 100 motors were manufactured. At 500 h, 40 are still alive. Over the next 100 h, 10 fail.</p><div class="learn-grid"><div><b>Original fleet</b><br>10/100 = 10% fail in this interval.<br>Average density = 0.001 h⁻¹.</div><div><b>Survivors only</b><br>10/40 = 25% of survivors fail.<br>Conditional share / 100 h = 0.0025 h⁻¹.</div></div><p>These are interval quantities; instantaneous hazard is the limit as the interval shrinks. Click Play or +1 Step. Gold = recently failed, green = alive, dark = previously failed. The starting cohort uses evenly spaced quantiles; Re-Roll samples random lifetimes.</p></div>
+        <div class="callout big-idea">
+          <div class="callout-title">💡 Big Idea — Original Fleet (PDF) vs. Survivors Only (Hazard)</div>
+          <p>
+            Watch identical units age in real time. The #1 trap in reliability is confusing
+            <strong class="c-cyan"><span data-i18n="pdf">Deaths/hr of Original Fleet f(t)</span></strong> with
+            <strong class="c-amber"><span data-i18n="haz">Danger Rate for Survivors h(t)</span></strong>.
+            They have the exact same numerator (failures this hour), but <strong>different denominators</strong>!
+          </p>
+        </div>
+
+        <!-- POE Micro-Challenge -->
+        <div class="poe-box" id="m1-poe">
+          <div style="font-weight:700;color:var(--amber);font-size:12.5px;margin-bottom:6px;">
+            🎯 Predict → Observe → Explain: For wear-out motors (β = 2.0), as time passes past 1,000 h, why do the PDF bars fall back toward zero while the Hazard bars keep climbing?
+          </div>
+          <div class="chip-row" style="margin-bottom:4px;">
+            <button class="chip" onclick="checkPOE('m1-poe-fb', false, 'Not quite! Aging never stops for β=2—the remaining survivors are actually in MORE danger each hour.')">Because motors stop aging after 1,000 h</button>
+            <button class="chip" onclick="checkPOE('m1-poe-fb', true, 'Spot on! Late in life, very few units remain alive out of the original fleet, so raw deaths (PDF) drop—even though the % of survivors dying (Hazard) is huge!')">Because almost no units are left alive to die</button>
+            <button class="chip" onclick="checkPOE('m1-poe-fb', false, 'Close, but PDF and Hazard are never identical—PDF divides by N_original, while Hazard divides by N_alive.')">Because PDF and Hazard are always opposites</button>
+          </div>
+          <div id="m1-poe-fb" style="font-size:12px;margin-top:4px;"></div>
+        </div>
+
+        <div class="tour-box" id="m1-tour">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--violet);font-weight:700;" id="m1-tour-badge">GUIDED TOUR · STEP 1 OF 5</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn sm" id="m1-tour-prev">← Prev</button>
+              <button class="btn sm primary" id="m1-tour-next">Next →</button>
+              <button class="btn sm" id="m1-tour-close">✕</button>
+            </div>
+          </div>
+          <div id="m1-tour-text" style="font-size:12.5px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🔬 Live Cohort Simulator</div>
+              <div class="card-sub">Switch sample size N to see how small lab tests (N=10) are noisy compared to N=1,000!</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <span style="font-size:11.5px;color:var(--muted);">Cohort N:</span>
+              <select class="speed-select" id="m1-n-sel">
+                <option value="10">N = 10 (Prototype)</option>
+                <option value="50">N = 50 (Pilot)</option>
+                <option value="200">N = 200 (Batch)</option>
+                <option value="1000" selected>N = 1,000 (Fleet)</option>
+              </select>
+              <button class="btn sm" id="m1-btn-reroll">🎲 Re-Roll Random Test</button>
+              <button class="btn sm primary" id="m1-btn-tour">🧭 Guided Tour</button>
+              <button class="btn sm" id="m1-btn-reset">↺ Reset</button>
+            </div>
+          </div>
+
+          <div class="grid-sidebar">
+            <div>
+              <div class="ctrl-group">
+                <div class="ctrl-head">
+                  <span><span data-i18n="beta">Aging Shape</span> <span class="sym" data-sym="beta">β</span></span>
+                  <span class="ctrl-val" id="m1-b-val">2.00</span>
+                </div>
+                <input type="range" id="m1-b" min="0.4" max="4.5" step="0.05" value="2.0">
+                <div class="beta-track-marks">
+                  <span>&lt;1 Bad Solder</span><span>1 Random</span><span>2 Bearings</span><span>4+ Brakes</span>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <div class="ctrl-head">
+                  <span><span data-i18n="theta">63.2% Benchmark</span> <span class="sym" data-sym="theta">θ</span></span>
+                  <span class="ctrl-val" id="m1-th-val">1000 h</span>
+                </div>
+                <input type="range" id="m1-th" min="200" max="2000" step="50" value="1000">
+              </div>
+
+              <div class="kpi-grid" style="grid-template-columns:1fr 1fr;">
+                <div class="kpi"><div class="kpi-label">Sim Time t</div><div class="kpi-val c-cyan" id="m1-kpi-t">0 h</div></div>
+                <div class="kpi"><div class="kpi-label">Still Alive</div><div class="kpi-val c-emerald" id="m1-kpi-alive">1000</div></div>
+                <div class="kpi"><div class="kpi-label">Failed Total</div><div class="kpi-val c-red" id="m1-kpi-fail">0</div></div>
+                <div class="kpi"><div class="kpi-label">Regime</div><div class="kpi-val c-amber" id="m1-kpi-reg" style="font-size:13px;">IFR (Wear-Out)</div></div>
+              </div>
+
+              <!-- Live Numerator / Denominator Spotlight --><p class="card-sub" id="m1-window"></p>
+              <div class="spotlight-grid">
+                <div class="spot-card">
+                  <div style="font-size:10.5px;color:var(--cyan);font-weight:700;">PDF f(t) — Original Fleet</div>
+                  <div class="spot-frac c-cyan" id="m1-spot-pdf">0 / 1000</div>
+                  <div style="font-size:10px;color:var(--dim);" id="m1-spot-pdf-rate">0.0000 hr⁻¹</div>
+                </div>
+                <div class="spot-card">
+                  <div style="font-size:10.5px;color:var(--amber);font-weight:700;">Hazard h(t) — Survivors Only</div>
+                  <div class="spot-frac c-amber" id="m1-spot-haz">0 / 1000</div>
+                  <div style="font-size:10px;color:var(--dim);" id="m1-spot-haz-rate">0.0000 hr⁻¹</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="canvas-box" style="height:200px;"><canvas id="m1-grid-canvas"></canvas></div>
+              <div class="canvas-box" style="height:220px;margin-top:10px;"><canvas id="m1-chart-canvas"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:6px;">
+            <div class="card-title">📊 Raw Interval Data Table</div>
+            <button class="btn sm" id="m1-tbl-toggle">Show / Hide Table</button>
+          </div>
+          <div class="tbl-wrap" id="m1-tbl-wrap" style="display:none;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bin (h)</th><th class="mono">Alive at Start</th><th class="mono">Died in Bin</th>
+                  <th class="mono">Interval failure share (of N)</th><th class="mono">Conditional failure share (of Alive)</th>
+                </tr>
+              </thead>
+              <tbody id="m1-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 2: TWO DIALS, CALCULUS LENS & BATHTUB ==================== -->
+      <section class="module-pane" id="mod-2"><div class="learn"><h2>The two dials: why 63.2% is not arbitrary</h2><p>β changes how risk evolves; θ sets the time scale. At t = θ, the ratio t/θ = 1 regardless of the time units.</p><div class="eq">R(θ) = exp(−1<sup>β</sup>) = e<sup>−1</sup> = 0.367879<br>F(θ) = 1 − 0.367879 = 0.632121</div><div class="learn-grid"><div><b>β &lt; 1</b><br>Decreasing hazard: early failures dominate.</div><div><b>β = 1</b><br>Constant hazard: exponential distribution.</div><div><b>β &gt; 1</b><br>Increasing hazard: wear-out.</div></div><p>Try changing β while keeping θ fixed. All reliability curves cross the same point. The characteristic life is not necessarily the average or median.</p><button class="btn primary" onclick="Mod2.setParams(Mod2.b,Mod2.th,Mod2.th)">Set t = θ and see 63.2%</button><p id="m2-worked" class="eq"></p></div>
+        <div class="callout big-idea">
+          <div class="callout-title">💡 Big Idea — Two Dials, Calculus Links &amp; Why One Weibull Can't Make a Bathtub</div>
+          <p>
+            Hover over the curves to activate the <strong>Calculus Lens</strong> (Area under PDF = height of F(t); Slope of F(t) = height of PDF; Cumulative Hazard <span class="sym" data-sym="H">H(t)</span> can exceed 1.0!).
+            Click <strong>Why 0.368?</strong> to demystify the universal pivot at <span class="sym" data-sym="theta">θ</span>.
+          </p>
+        </div>
+
+        <div class="subtabs" data-mod="2">
+          <button class="subtab-btn active" data-tab="m2-curves">📈 Curve Explorer &amp; Calculus Lens</button>
+          <button class="subtab-btn" data-tab="m2-bathtub">🛁 3-Process Bathtub Composer</button>
+        </div>
+
+        <div class="subtab-pane active" id="m2-curves">
+          <div class="card">
+            <div class="grid-3" style="margin-bottom:10px;">
+              <div class="ctrl-group">
+                <div class="ctrl-head"><span><span data-i18n="beta">Aging Shape</span> <span class="sym" data-sym="beta">β</span></span><span class="ctrl-val" id="m2-b-val">2.00</span></div>
+                <input type="range" id="m2-b" min="0.35" max="5.0" step="any" value="2.0">
+              </div>
+              <div class="ctrl-group">
+                <div class="ctrl-head"><span><span data-i18n="theta">63.2% Benchmark</span> <span class="sym" data-sym="theta">θ</span></span><span class="ctrl-val" id="m2-th-val">1000 h</span></div>
+                <input type="range" id="m2-th" min="0.1" max="2000" step="any" value="1000">
+              </div>
+              <div class="ctrl-group">
+                <div class="ctrl-head"><span>Probe Time t</span><span class="ctrl-val" id="m2-t-val">500 h</span></div>
+                <input type="range" id="m2-t" min="0" max="2500" step="5" value="500">
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn sm active-toggle" id="m2-view-toggle">View: Beginner (2 Charts)</button>
+                <button class="btn sm" id="m2-lock-axes">🔓 Lock Axes: OFF</button>
+                <button class="btn sm" id="m2-ghost-cap">👻 Capture Ghost</button>
+                <button class="btn sm" id="m2-ghost-clr">Clear Ghost</button>
+                <button class="btn sm primary" id="m2-why-368">❓ Why 0.368?</button>
+              </div>
+              <div class="chip-row" style="margin:0;">
+                <button class="chip" onclick="Mod2.setParams(0.5,1000,500)">DFR (β=0.5)</button>
+                <button class="chip" onclick="Mod2.setParams(1.0,1000,500)">CFR (β=1.0)</button>
+                <button class="chip" onclick="Mod2.setParams(2.0,1000,500)">Wear-Out (β=2.0)</button>
+                <button class="chip" onclick="Mod2.setParams(2.0,0.5,0.4)">Density &gt; 1 Demo (θ=0.5 h)</button>
+              </div>
+            </div>
+
+            <div class="callout bridge-box" id="m2-pop-368" style="display:none;">
+              <div class="callout-title">✨ Why Is R(θ) ALWAYS 0.368 (36.8%)?</div>
+              <p style="font-size:12.5px;">
+                Plug <code>t = θ</code> into <code>R(t) = exp[−(t / θ)^β]</code>:<br>
+                <code>R(θ) = exp[−(θ / θ)^β] = exp[−1^β] = exp(−1) = 1 / e ≈ 0.3679</code>.<br>
+                Because <code>1^β = 1</code> for <em>every</em> β, <strong>63.2% have failed and 36.8% survive at t = θ</strong>—no matter the shape!
+              </p>
+            </div>
+
+            <div class="callout warn-box" id="m2-density-badge" style="display:none;">
+              <div class="callout-title">📐 Density &gt; 1.0 Is Completely Legal!</div>
+              <p style="font-size:12px;">
+                Notice <strong>f(t) &gt; 1.0</strong>! That's not a bug: <code>f(t)</code> is a <em>density</em> (per time unit), not a probability.
+                Actual interval probability is the <strong>integral</strong> of f(t), always ≤ 1. The rectangle f(t) × Δt is only an approximation and can exceed 1 for wide intervals.
+              </p>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi"><div class="kpi-label"><span data-i18n="R">% Still Alive R(t)</span></div><div class="kpi-val c-emerald" id="m2-kpi-r">0.7788</div></div>
+              <div class="kpi"><div class="kpi-label"><span data-i18n="F">% Dead So Far F(t)</span></div><div class="kpi-val c-red" id="m2-kpi-f">0.2212</div></div>
+              <div class="kpi"><div class="kpi-label"><span data-i18n="pdf">PDF f(t)</span></div><div class="kpi-val c-cyan" id="m2-kpi-pdf">0.000779 hr⁻¹</div></div>
+              <div class="kpi"><div class="kpi-label"><span data-i18n="haz">Hazard h(t)</span></div><div class="kpi-val c-amber" id="m2-kpi-lam">0.001000 hr⁻¹</div></div>
+              <div class="kpi"><div class="kpi-label">Cum. Hazard H(t) <button class="sym-btn" data-sym="H">?</button></div><div class="kpi-val c-violet" id="m2-kpi-H">0.250</div><div class="kpi-note">Can exceed 1.0!</div></div>
+            </div>
+
+            <div class="canvas-box" id="m2-canvas-wrap" style="height:310px;">
+              <canvas id="m2-canvas"></canvas>
+            </div>
+            <div class="canvas-caption">
+              <span id="m2-lens-readout">Hover/drag on plot for Calculus Lens &amp; Δt Window Shaper.</span>
+              <span>Gold dot = characteristic life (θ, 0.368) · vertical line = probe time · x-axis: hours</span>
+            </div>
+
+            <!-- [t1, t2] Interval Window Probe -->
+            <div class="card" style="margin-top:12px;margin-bottom:0;background:rgba(8,14,28,0.65);">
+              <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#fff;">
+                🔎 Interval Window Probe [t₁, t₂] — Fleet Fraction vs. Survivor Risk
+              </div>
+              <div class="grid-2">
+                <div class="ctrl-group" style="margin-bottom:4px;">
+                  <div class="ctrl-head"><span>Window Start t₁</span><span class="ctrl-val" id="m2-t1-val">500 h</span></div>
+                  <input type="range" id="m2-t1" min="0" max="1800" step="20" value="500">
+                </div>
+                <div class="ctrl-group" style="margin-bottom:4px;">
+                  <div class="ctrl-head"><span>Window End t₂</span><span class="ctrl-val" id="m2-t2-val">800 h</span></div>
+                  <input type="range" id="m2-t2" min="20" max="2200" step="20" value="800">
+                </div>
+              </div>
+              <div class="spotlight-grid">
+                <div class="spot-card">
+                  <div style="font-size:11px;color:var(--cyan);font-weight:700;">Of Original 1,000 Fleet: R(t₁) − R(t₂)</div>
+                  <div class="spot-frac c-cyan" id="m2-win-fleet">25.1% (251 units)</div>
+                </div>
+                <div class="spot-card">
+                  <div style="font-size:11px;color:var(--amber);font-weight:700;">Of Survivors Alive at t₁: 1 − R(t₂)/R(t₁)</div>
+                  <div class="spot-frac c-amber" id="m2-win-surv">32.3% (251 / 779 alive)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subtab-pane" id="m2-bathtub">
+          <div class="card">
+            <div class="callout bridge-box" style="margin-bottom:12px;">
+              <div class="callout-title">🛁 Key Insight — One Weibull Cannot Make a U-Shape!</div>
+              <p style="font-size:12.5px;">
+                A single Weibull has strictly falling (β&lt;1), flat (β=1), or rising (β&gt;1) hazard.
+                One way to model a <strong>bathtub curve</strong> is to sum three independent competing failure hazards:
+                <code>h_total(t) = h_early(t) + h_random(t) + h_wearout(t)</code>.
+              </p>
+            </div>
+            <div class="grid-3" style="margin-bottom:10px;">
+              <div class="ctrl-group">
+                <div class="ctrl-head"><span class="c-violet">Infant Mortality (β₁=0.5)</span><span class="ctrl-val" id="m2-bt1-val">1.0×</span></div>
+                <input type="range" id="m2-bt1" min="0" max="2.5" step="0.1" value="1.0">
+              </div>
+              <div class="ctrl-group">
+                <div class="ctrl-head"><span class="c-cyan">Random Shocks (β₂=1.0)</span><span class="ctrl-val" id="m2-bt2-val">1.0×</span></div>
+                <input type="range" id="m2-bt2" min="0" max="2.5" step="0.1" value="1.0">
+              </div>
+              <div class="ctrl-group">
+                <div class="ctrl-head"><span class="c-red">Wear-Out Fatigue (β₃=3.5)</span><span class="ctrl-val" id="m2-bt3-val">1.0×</span></div>
+                <input type="range" id="m2-bt3" min="0" max="2.5" step="0.1" value="1.0">
+              </div>
+            </div>
+            <div class="canvas-box" style="height:310px;"><canvas id="m2-bt-canvas"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 3: METRICS, GAMMA & B-LIFE ==================== -->
+      <section class="module-pane" id="mod-3"><div class="learn"><h2>Gamma: a factorial that works for fractions</h2><p>Γ(n) = (n − 1)! for positive integers. For non-integers, gamma is defined by an integral: Γ(x) = ∫₀∞ u^(x−1)e^(−u) du.</p><div class="eq">MTTF = θ × Γ(1 + 1/β)</div><p>Example: β = 2 and θ = 1,000 h. First calculate 1 + 1/2 = 1.5. Then Γ(1.5) = √π/2 ≈ 0.8862. Therefore MTTF = 886.2 h. B₁₀ instead asks when 10% have failed (90% survive); it is not the mean.</p><p id="m3-worked" class="eq"></p></div>
+        <div class="callout big-idea">
+          <div class="callout-title">💡 Big Idea — Why MTTF Is Dangerous for Warranties &amp; What Γ(x) Really Does</div>
+          <p>
+            <strong>Gamma Demystifier:</strong> Don't fear <span class="sym" data-sym="gamma">Γ(1 + 1/β)</span>! It's just a smooth "connect-the-dots" factorial acting as a tiny shape multiplier (~0.88–1.0 for β≥1) that converts θ into the average lifetime (MTTF).
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📐 Life Metrics, Skewness &amp; B-Life Lab</div>
+            <div class="chip-row" style="margin:0;">
+              <button class="chip" onclick="Mod3.preset(1000,2.0)">Drone Bearing Wear-Out (Ex 4.1)</button>
+              <button class="chip" onclick="Mod3.preset(500,1.5)">Power Supply Life (Q8)</button>
+              <button class="chip" onclick="Mod3.preset(1000,1.0)">Random Electronics Check (β=1)</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="ctrl-group">
+              <div class="ctrl-head"><span>Aging Shape <span class="sym" data-sym="beta">β</span></span><span class="ctrl-val" id="m3-b-val">2.00</span></div>
+              <input type="range" id="m3-b" min="0.5" max="6.0" step="0.05" value="2.0">
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-head"><span>Scale <span class="sym" data-sym="theta">θ</span> (h)</span><span class="ctrl-val" id="m3-th-val">1000 h</span></div>
+              <input type="range" id="m3-th" min="200" max="2000" step="50" value="1000">
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="chip active" id="m3-skew-pill">Right-Skewed (β &lt; 3.6): Rare long-lifers pull MTTF above Median</span>
+            <span class="chip" id="m3-sim-check">1,000 evenly spaced quantiles — mean: 886.2 h vs Formula MTTF: 886.2 h ✓</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">MTTF (Mean)</div><div class="kpi-val c-cyan" id="m3-kpi-mttf">886.2 h</div></div>
+            <div class="kpi"><div class="kpi-label">Median (B₅₀)</div><div class="kpi-val c-emerald" id="m3-kpi-med">832.6 h</div></div>
+            <div class="kpi"><div class="kpi-label">Mode (Peak)</div><div class="kpi-val c-amber" id="m3-kpi-mode">707.1 h</div></div>
+            <div class="kpi"><div class="kpi-label">B₁₀ Life (R=90%)</div><div class="kpi-val c-red" id="m3-kpi-b10">324.6 h</div></div>
+            <div class="kpi"><div class="kpi-label">B₁ Life (R=99%)</div><div class="kpi-val c-violet" id="m3-kpi-b1">100.3 h</div></div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="callout warn-box" style="margin-bottom:0;">
+              <div class="callout-title">⚠️ Warranty / Safety Reality Check</div>
+              <p style="font-size:12px;" id="m3-reality-txt">At MTTF = 886.2 h, <strong>54.4%</strong> of your fleet has ALREADY failed! That's why engineers specify B₁₀ (10% failed) or B₁ (1% failed) for safety-critical designs.</p>
+            </div>
+            <div class="callout bridge-box" style="margin-bottom:0;">
+              <div class="callout-title">🔧 MTTF vs. MTBF (Datasheet Trap)</div>
+              <p style="font-size:12px;"><strong>MTTF</strong> is for <em>non-repairable</em> parts (LEDs, bearings) that die once. <strong>MTBF</strong> is for <em>repairable</em> systems (servers, pumps you fix &amp; restart): <code>MTBF = MTTF + MTTR</code>.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div><div class="canvas-box" style="height:270px;"><canvas id="m3-main-canvas"></canvas></div></div>
+            <div><div class="canvas-box" style="height:270px;"><canvas id="m3-gamma-canvas"></canvas></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 Clickable Gamma Reference Table</div></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th class="mono">β</th><th class="mono">1+1/β</th><th class="mono">Γ(1+1/β) = MTTF/θ</th><th class="mono">σ/θ</th><th>Physical Meaning</th></tr></thead>
+              <tbody id="m3-gamma-tbl"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 4: BURN-IN SCREENING ==================== -->
+      <section class="module-pane" id="mod-4"><div class="learn"><h2>Burn-in: restart the mission clock, not the physical age</h2><p>A chip has survived T₀ hours. What is the probability it lasts another t hours?</p><div class="eq">R(t | T₀) = R(T₀ + t) / R(T₀)</div><p>The denominator selects only units that passed screening. For β&lt;1 this increases conditional reliability, but fewer units ship. For β=1 it changes nothing; for β&gt;1 the remaining mission reliability falls. Compare the absolute change in percentage points and manufacturing yield.</p></div>
+        <div class="callout big-idea">
+          <div class="callout-title">💡 Big Idea — Conditional Reliability R(t | T₀) &amp; Burn-In Economics</div>
+          <p id="m4-plain-en" style="font-size:13px;">
+            <strong>Plain English:</strong> <code>R(100 | 100)</code> = Chance of lasting another <strong>100 hrs</strong>, <em>GIVEN</em> it already survived <strong>100 hrs</strong> in factory burn-in.
+          </p>
+        </div>
+
+        <div class="poe-box">
+          <div style="font-weight:700;color:var(--amber);font-size:12.5px;margin-bottom:6px;">
+            🎯 Predict → Observe → Explain: If a tire wears out with β = 2.5, what happens to customer reliability if we burn-in tires for 300 hours before shipping?
+          </div>
+          <div class="chip-row" style="margin-bottom:4px;">
+            <button class="chip" onclick="checkPOE('m4-poe-fb', false, 'Nope! Burn-in does NOT strengthen good parts—for β>1 it burns away useful tread!')">Reliability goes UP (stronger parts)</button>
+            <button class="chip" onclick="checkPOE('m4-poe-fb', false, 'Only true when β=1 (memoryless random shocks)!')">Reliability stays the SAME</button>
+            <button class="chip" onclick="checkPOE('m4-poe-fb', true, 'Correct! For wear-out parts (β>1), burn-in consumes useful life and HURTS customer reliability.')">Reliability goes DOWN (wasted tread)</button>
+          </div>
+          <div id="m4-poe-fb" style="font-size:12px;margin-top:4px;"></div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="card" id="m4-reg-dfr" style="margin-bottom:0;cursor:pointer;" onclick="Mod4.preset(0.5,500,100,100)">
+            <div class="card-title c-emerald">🍋 Lemon Filter (β &lt; 1)</div>
+            <p style="font-size:12px;color:var(--muted);margin-top:4px;">Burn-in <strong>HELPS</strong> by weeding out defective lemons before shipping.</p>
+          </div>
+          <div class="card" id="m4-reg-cfr" style="margin-bottom:0;cursor:pointer;" onclick="Mod4.preset(1.0,1000,200,400)">
+            <div class="card-title c-amber">🪙 Coin Flip (β = 1)</div>
+            <p style="font-size:12px;color:var(--muted);margin-top:4px;"><strong>MEMORYLESS</strong>—burn-in gives 0% gain while scrapping good units!</p>
+          </div>
+          <div class="card" id="m4-reg-ifr" style="margin-bottom:0;cursor:pointer;" onclick="Mod4.preset(2.5,1000,300,400)">
+            <div class="card-title c-red">🛞 Burning Tire Tread (β &gt; 1)</div>
+            <p style="font-size:12px;color:var(--muted);margin-top:4px;">Burn-in <strong>HURTS</strong>—you ship half-worn parts to customers.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="grid-4" style="margin-bottom:10px;">
+            <div class="ctrl-group"><div class="ctrl-head"><span>Shape β</span><span class="ctrl-val" id="m4-b-val">0.50</span></div><input type="range" id="m4-b" min="0.35" max="3.5" step="0.05" value="0.5"></div>
+            <div class="ctrl-group"><div class="ctrl-head"><span>Scale θ (h)</span><span class="ctrl-val" id="m4-th-val">500 h</span></div><input type="range" id="m4-th" min="200" max="2000" step="50" value="500"></div>
+            <div class="ctrl-group"><div class="ctrl-head"><span>Burn-In T₀ (h)</span><span class="ctrl-val" id="m4-t0-val">100 h</span></div><input type="range" id="m4-t0" min="0" max="800" step="10" value="100"></div>
+            <div class="ctrl-group"><div class="ctrl-head"><span>Mission t (h)</span><span class="ctrl-val" id="m4-t-val">100 h</span></div><input type="range" id="m4-t" min="50" max="1500" step="10" value="100"></div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Unscreened R(t)</div><div class="kpi-val c-cyan" id="m4-kpi-rnew">0.6394</div></div>
+            <div class="kpi"><div class="kpi-label">Screened R(t | T₀)</div><div class="kpi-val c-emerald" id="m4-kpi-rcond">0.8309</div></div>
+            <div class="kpi"><div class="kpi-label">Reliability Gain ΔR</div><div class="kpi-val c-emerald" id="m4-kpi-delta">+19.2%</div></div>
+            <div class="kpi"><div class="kpi-label">Factory Scrap / Yield</div><div class="kpi-val c-amber" id="m4-kpi-scrap">361 / 639</div></div>
+          </div>
+
+          <div class="grid-3">
+            <div class="canvas-box" style="height:260px;"><canvas id="m4-curve-canvas"></canvas></div>
+            <div class="canvas-box" style="height:260px;"><canvas id="m4-funnel-canvas"></canvas></div>
+            <div class="canvas-box" style="height:260px;"><canvas id="m4-tradeoff-canvas"></canvas></div>
+          </div>
+          <div class="canvas-caption">
+            <span>Left: Unscreened vs Screened R(t)</span>
+            <span>Middle: 1,000-Unit Factory Funnel</span>
+            <span>Right: Yield-vs-Gain Trade-Off (Diminishing Returns)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 5: 3-PARAMETER WEIBULL ==================== -->
+      <section class="module-pane" id="mod-5"><div class="learn"><h2>Three-parameter Weibull: shift the time origin</h2><p>Before the location parameter t₀, failure probability is zero in this idealized model. After it, the component has effective age t−t₀.</p><div class="eq">t ≤ t₀: R(t)=1<br>t &gt; t₀: R(t)=exp[−((t−t₀)/θ)<sup>β</sup>]</div><p>Example: t₀=200 h, θ=1,000 h, β=2. At 1,200 h, effective age is 1,000 h, so 63.2% fail. Mean increases by 200 h; standard deviation stays unchanged.</p></div>
+        <div class="callout big-idea">
+          <div class="callout-title">💡 Big Idea — Guaranteed Life t₀ &amp; Why σ Never Changes</div>
+          <p>
+            A minimum failure-free delay <span class="sym" data-sym="t0">t₀</span> (crack initiation or coating penetration time) shifts the entire curve right by <strong>+t₀</strong>.
+            Notice the <strong>Spread Width (σ) Caliper</strong> on the PDF: it slides rigidly without stretching!
+          </p>
+        </div>
+
+        <div class="callout warn-box" id="m5-piecewise-warn" style="display:none;">
+          <div class="callout-title">🚨 Calculator Trap Detected: Test Time t ≤ t₀!</div>
+          <p style="font-size:12.5px;">
+            Watch out! When <code>t ≤ t₀</code>, the piecewise rule enforces <strong>R(t) = 1.000, f(t) = 0, h(t) = 0</strong>.
+            If you blindly plug <code>t &lt; t₀</code> into <code>exp(−((t−t₀)/θ)^β)</code> with an even β (like β=2), your calculator squares the negative number and outputs a bogus <code>R &lt; 1</code>!
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="grid-4" style="margin-bottom:10px;">
+            <div class="ctrl-group"><div class="ctrl-head"><span>Delay <span class="sym" data-sym="t0">t₀</span> (h)</span><span class="ctrl-val" id="m5-t0-val">250 h</span></div><input type="range" id="m5-t0" min="0" max="600" step="10" value="250"></div>
+            <div class="ctrl-group"><div class="ctrl-head"><span>Scale θ (h)</span><span class="ctrl-val" id="m5-th-val">1000 h</span></div><input type="range" id="m5-th" min="200" max="1800" step="50" value="1000"></div>
+            <div class="ctrl-group"><div class="ctrl-head"><span>Shape β</span><span class="ctrl-val" id="m5-b-val">2.00</span></div><input type="range" id="m5-b" min="0.8" max="4.5" step="0.05" value="2.0"></div>
+            <div class="ctrl-group"><div class="ctrl-head"><span>Test Probe t (h)</span><span class="ctrl-val" id="m5-t-val">600 h</span></div><input type="range" id="m5-t" min="0" max="2400" step="10" value="600"></div>
+          </div>
+
+          <div class="eq" data-syms="R,t0,theta,beta">
+            <span class="eq-label">Strict Piecewise 3-Parameter Definition (Pivot 0.368 sits at t₀ + θ)</span>
+            R(t) = <strong>1</strong> for t ≤ t₀   |   R(t) = <strong>exp[−((t − t₀)/θ)^β]</strong> for t &gt; t₀
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">3-Param R(t)</div><div class="kpi-val c-emerald" id="m5-kpi-r">0.8847</div></div>
+            <div class="kpi"><div class="kpi-label">0.368 Pivot Location</div><div class="kpi-val c-amber" id="m5-kpi-piv">1250 h (t₀+θ)</div></div>
+            <div class="kpi"><div class="kpi-label">MTTF (2P → 3P)</div><div class="kpi-val c-cyan" id="m5-kpi-mttf" style="font-size:15px;">886 → 1136 h</div></div>
+            <div class="kpi"><div class="kpi-label">Spread σ (Invariant!)</div><div class="kpi-val c-violet" id="m5-kpi-sd">463.3 h</div></div>
+          </div>
+
+          <div class="canvas-box" style="height:320px;"><canvas id="m5-canvas"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 6: SERIES, PARALLEL & MIXED SYSTEMS ==================== -->
+      <section class="module-pane" id="mod-6"><div class="learn"><h2>System logic: what must remain alive?</h2><p>Assume independent component lifetimes unless the common-cause option is selected.</p><div class="learn-grid"><div><b>Series (AND)</b><br>R = R₁R₂. Both must survive.</div><div><b>Active parallel (OR)</b><br>R = 1−(1−R₁)(1−R₂). Either survives.</div><div><b>Ideal cold standby</b><br>Total life T = T₁+T₂. Backup does not age before use; perfect switching assumed.</div></div><p>Two units with R=0.8 give 0.64 in series and 0.96 in active parallel. Cold standby requires a convolution, not the active-parallel formula.</p></div>
+        <div class="callout bridge-box">
+          <div class="callout-title">🔗 Wait—You Already Know This! (Bridge to Module 2)</div>
+          <p style="font-size:12.5px;">
+            In Module 2's Bathtub Composer, we added 3 hazards: <code>h_total = h₁ + h₂ + h₃</code>.
+            In a <strong>Series System</strong> ("1 Physical Part, Multiple Ways to Die — Weakest Link"), multiplying reliabilities <code>R_sys = ∏ R_i</code> does the exact same thing: <strong>hazards add!</strong>
+          </p>
+        </div>
+
+        <div class="subtabs" data-mod="6">
+          <button class="subtab-btn active" data-tab="m6-series">⛓️ 1 Part, Multiple Ways to Die (Series)</button>
+          <button class="subtab-btn" data-tab="m6-parallel">🔀 Non-Identical Parallel &amp; Standby</button>
+          <button class="subtab-btn" data-tab="m6-mixed">⚡ Mixed Series-Parallel Bottleneck</button>
+        </div>
+
+        <!-- Series -->
+        <div class="subtab-pane active" id="m6-series">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⛓️ Competing Failure Modes (Weakest Link)</div>
+              <div class="chip-row" style="margin:0;">
+                <button class="chip" onclick="Mod6.presetSeries('ex48')">Turbine Blade Multi-Mode (Ex 4.8)</button>
+                <button class="chip" onclick="Mod6.presetSeries('q18')">Dual Hydraulic Pump Backup (Q18)</button>
+              </div>
+            </div>
+            <div class="grid-sidebar">
+              <div>
+                <div class="ctrl-group"><div class="ctrl-head"><span>Common Shape β</span><span class="ctrl-val" id="m6-sb-val">1.50</span></div><input type="range" id="m6-sb" min="0.5" max="4.0" step="0.05" value="1.5"></div>
+                <div class="ctrl-group"><div class="ctrl-head"><span>Modes (2–5)</span><span class="ctrl-val" id="m6-sn-val">5</span></div><input type="range" id="m6-sn" min="2" max="5" step="1" value="5"></div>
+                <div id="m6-mode-inputs"></div>
+              </div>
+              <div>
+                <div class="kpi-grid">
+                  <div class="kpi"><div class="kpi-label">System θ_sys</div><div class="kpi-val c-red" id="m6-kpi-thsys">1843</div></div>
+                  <div class="kpi"><div class="kpi-label">System MTTF</div><div class="kpi-val c-cyan" id="m6-kpi-mttf">1664</div></div>
+                  <div class="kpi"><div class="kpi-label">Weakest Mode</div><div class="kpi-val c-amber" id="m6-kpi-min">3600</div></div>
+                </div>
+                <div class="canvas-box" style="height:260px;"><canvas id="m6-series-canvas"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parallel -->
+        <div class="subtab-pane" id="m6-parallel">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🔀 Independent 2-Unit Parallel &amp; Cold Standby</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn sm active-toggle" id="m6-mode-active">Active Parallel (Both Run)</button>
+                <button class="btn sm" id="m6-mode-cold">Cold Standby (Backup Waits)</button>
+              </div>
+            </div>
+            <div class="grid-4" style="margin-bottom:10px;">
+              <div class="ctrl-group"><div class="ctrl-head"><span>Unit A β₁</span><span class="ctrl-val" id="m6-b1-val">2.00</span></div><input type="range" id="m6-b1" min="0.5" max="4.0" step="0.05" value="2.0"></div>
+              <div class="ctrl-group"><div class="ctrl-head"><span>Unit A θ₁ (h)</span><span class="ctrl-val" id="m6-th1-val">1000 h</span></div><input type="range" id="m6-th1" min="200" max="2000" step="50" value="1000"></div>
+              <div class="ctrl-group"><div class="ctrl-head"><span>Unit B β₂</span><span class="ctrl-val" id="m6-b2-val">2.00</span></div><input type="range" id="m6-b2" min="0.5" max="4.0" step="0.05" value="2.0"></div>
+              <div class="ctrl-group"><div class="ctrl-head"><span>Unit B θ₂ (h)</span><span class="ctrl-val" id="m6-th2-val">1000 h</span></div><input type="range" id="m6-th2" min="200" max="2000" step="50" value="1000"></div>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi"><div class="kpi-label">Unit A MTTF</div><div class="kpi-val c-cyan" id="m6-p-single">886.2 h</div></div>
+              <div class="kpi"><div class="kpi-label">System MTTF</div><div class="kpi-val c-emerald" id="m6-p-par">1145.8 h</div></div>
+              <div class="kpi"><div class="kpi-label">MTTF Gain vs A</div><div class="kpi-val c-amber" id="m6-p-gain">1.293×</div></div>
+            </div>
+            <div class="callout bridge-box" id="m6-par-note" style="margin-bottom:10px;padding:9px 12px;font-size:12px;"></div>
+            <div class="canvas-box" style="height:105px;margin-bottom:10px;"><canvas id="m6-rbd-canvas"></canvas></div>
+            <div class="canvas-box" style="height:260px;"><canvas id="m6-par-canvas"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Mixed Series-Parallel -->
+        <div class="subtab-pane" id="m6-mixed">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⚡ 3-Block Mixed System: Shared Power Supply + 2 Parallel Pumps</div>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="m6-ccf"> Simulate Common-Cause Failure (Shared Heat/Power Kills Both Pumps)
+              </label>
+            </div>
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div class="ctrl-group"><div class="ctrl-head"><span>Power Supply θ_psu (Series Bottleneck)</span><span class="ctrl-val" id="m6-psu-val">1200 h</span></div><input type="range" id="m6-psu" min="300" max="3000" step="50" value="1200"></div>
+              <div class="ctrl-group"><div class="ctrl-head"><span>Each Parallel Pump θ_pump (β=2)</span><span class="ctrl-val" id="m6-pmp-val">1000 h</span></div><input type="range" id="m6-pmp" min="300" max="3000" step="50" value="1000"></div>
+            </div>
+            <div class="canvas-box" style="height:260px;"><canvas id="m6-mixed-canvas"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 7: 4-DIST DUEL & EXAM SOLVER ==================== -->
+      <section class="module-pane" id="mod-7"><div class="learn"><h2>Which distribution should I use?</h2><p>All four curves have the same mathematical mean (1,000 h), but their early-failure risks differ. A normal lifetime model may assign probability to negative times.</p><div class="learn-grid"><div><b>Exponential</b><br>Constant hazard; one scale.</div><div><b>Weibull</b><br>Hazard decreases, stays flat or increases depending on β.</div><div><b>Normal</b><br>Symmetric; can predict negative lifetime.</div><div><b>Lognormal</b><br>Positive, right-skewed; ln(T) is normal.</div></div><p>Go to the exam solver for guided practice; use the new Lognormal calculation below to see how the z-score gives a failure probability.</p></div>
+        <div class="subtabs" data-mod="7">
+          <button class="subtab-btn active" data-tab="m7-duel">⚔️ 4-Distribution Duel</button>
+          <button class="subtab-btn" data-tab="m7-solver">📝 8-Problem Exam Solver &amp; Algebra Stepper</button>
+          <button class="subtab-btn" data-tab="m7-cheat">📄 Formula Cheat Sheet</button>
+        </div>
+
+        <div class="subtab-pane active" id="m7-duel">
+<div class="learn"><h2>Lognormal calculator · from lifetime to z-score</h2><p>Suppose lifetime T is lognormal: ln(T) ~ Normal(μ,s²). Median m=e^μ, mean=m·e^(s²/2). Unlike μ, the median is measured in hours; s is dimensionless.</p><div class="grid-3"><label>Median m (h)<input id="ln-med" type="number" min="1" value="1000" style="width:100%"></label><label>Log standard deviation s<input id="ln-s" type="number" min="0.01" max="3" step="0.05" value="0.5" style="width:100%"></label><label>Mission t (h)<input id="ln-t" type="number" min="1" value="1500" style="width:100%"></label></div><p class="eq" id="ln-steps" aria-live="polite"></p><div class="canvas-box" style="height:230px"><canvas id="ln-plot"></canvas></div><p class="card-sub">Shaded area = failure probability F(t). Remaining probability beyond t (including the tail beyond the plot) = reliability R(t). The gold marker indicates the median (50% failure).</p><details><summary>Why use a logarithm?</summary><p>Multiplicative factors such as varying material strength, crack growth or degradation rate can produce a right-skewed lifetime. Taking the natural log turns a lognormal variable into a normal variable, so a standard normal table or calculator can be used.</p></details></div>
+          <div class="card">
+            <div class="grid-4" style="margin-bottom:10px;">
+              <div class="ctrl-group"><div class="ctrl-head"><span class="c-cyan">Weibull β</span><span class="ctrl-val" id="m7-wb-val">2.0</span></div><input type="range" id="m7-wb" min="0.6" max="4.0" step="0.1" value="2.0"></div>
+              <div class="ctrl-group"><div class="ctrl-head"><span class="c-emerald">Normal σ (h)</span><span class="ctrl-val" id="m7-ns-val">380 h</span></div><input type="range" id="m7-ns" min="100" max="600" step="10" value="380"></div>
+              <div class="ctrl-group"><div class="ctrl-head"><span class="c-violet">Lognormal s</span><span class="ctrl-val" id="m7-ls-val">0.65</span></div><input type="range" id="m7-ls" min="0.2" max="1.2" step="0.05" value="0.65"></div>
+              <div class="ctrl-group"><div class="ctrl-head"><span class="c-amber">Tail Magnifier t</span><span class="ctrl-val" id="m7-tp-val">100 h</span></div><input type="range" id="m7-tp" min="20" max="500" step="10" value="100"></div>
+            </div>
+
+            <div class="kpi-grid" id="m7-tail-kpis"></div>
+            <div class="canvas-box" style="height:310px;"><canvas id="m7-duel-canvas"></canvas></div>
+            <div class="canvas-caption">
+              <span>Notice red shaded t &lt; 0 Impossible Zone on Normal when σ is large!</span>
+              <span>Lognormal hazard rises then falls (Heterogeneous Survivor Effect).</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="subtab-pane" id="m7-solver">
+          <!-- Formula Unpacker / Algebra Stepper -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🧮 Interactive Formula Unpacker — Solve R(t) = exp(−(t/θ)^β)</div>
+              <div class="chip-row" style="margin:0;">
+                <button class="chip active" onclick="Mod7.setUnpack('t')">Solve for Time t</button>
+                <button class="chip" onclick="Mod7.setUnpack('th')">Solve for Scale θ</button>
+                <button class="chip" onclick="Mod7.setUnpack('b')">Solve for Shape β</button>
+              </div>
+            </div>
+            <div id="m7-unpack-steps" class="eq" style="margin-bottom:0;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📝 8 Auto-Graded Exam Problems (4-Tier Hints + Smart Diagnostics)</div>
+              <span class="card-sub">Detects F vs R errors, % vs decimal, log10 vs ln, θ as MTTF, and premature rounding!</span>
+            </div>
+            <div id="m7-problems"></div>
+          </div>
+        </div>
+
+        <div class="subtab-pane" id="m7-cheat">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">📄 Weibull Reliability Formula Cheat Sheet</div>
+            <div class="grid-2">
+              <div class="eq" data-syms="R,F,lambda,f,H,beta,theta">
+                <span class="eq-label">Core 2-Parameter Formulas</span>
+                R(t) = exp[−(t/θ)^β]   |   F(t) = 1 − R(t)<br>
+                h(t) = (β/θ)(t/θ)^(β−1)   |   f(t) = h(t)·R(t)<br>
+                H(t) = (t/θ)^β   |   R(θ) = e⁻¹ = 0.3679
+              </div>
+              <div class="eq" data-syms="MTTF,Ba,T0,theta_sys">
+                <span class="eq-label">Metrics, Burn-In, 2-Point &amp; Systems</span>
+                MTTF = t₀ + θ·Γ(1 + 1/β)   |   t_d = t₀ + θ(−ln R)^(1/β)<br>
+                R(t|T₀) = exp{−[((t+T₀)/θ)^β − (T₀/θ)^β]}<br>
+                Two-Point β = ln[ln(R₂)/ln(R₁)] / ln(t₂/t₁)<br>
+                Series θ_sys = [Σ(1/θ_i)^β]^(−1/β)   |   Par Gain = 2 − 2^(−1/β)
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 8: REAL LAB DATA, CAPSTONE & CONCEPT MAP ==================== -->
+      <section class="module-pane" id="mod-8"><div class="learn"><h2>Data fitting: why surviving units matter</h2><p>A unit that is still running at the end of a test has an unknown failure time greater than its last observation time. That is right-censoring, not a failure.</p><div class="eq">x = ln(t), y = ln[−ln(1−F)]<br>y = βx − β ln(θ)</div><p>The slope estimates β and the intercept gives θ. Toggle censored units to see the effect on rank estimates. This is a probability-plot approximation, not an MLE or confidence interval.</p></div>
+        <div class="subtabs" data-mod="8">
+          <button class="subtab-btn active" data-tab="m8-data">📊 Lab Data-to-Weibull Plotter</button>
+          <button class="subtab-btn" data-tab="m8-capstone">🏆 Chief Engineer Capstone</button>
+          <button class="subtab-btn" data-tab="m8-map">🗺️ Master Concept Map</button>
+        </div>
+
+        <!-- Data-to-Weibull -->
+        <div class="subtab-pane active" id="m8-data">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📊 Freshman Rover 8-Servo Bench Test — Data-to-Weibull Probability Plot</div>
+                <div class="card-sub">Edit timestamps or toggle Right-Censored (still-running) survivors to see censoring bias!</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" id="m8-inc-cens" checked> Include Right-Censored Survivors (Correct!)
+                </label>
+                <button class="btn sm" id="m8-add-row">+ Add Unit</button>
+                <button class="btn sm" id="m8-reset-data">↺ Reset 8-Servo Data</button>
+              </div>
+            </div>
+
+            <div class="grid-sidebar">
+              <div class="tbl-wrap" style="max-height:300px;overflow-y:auto;">
+                <table>
+                  <thead><tr><th>#</th><th>Time (h)</th><th>Status</th><th></th></tr></thead>
+                  <tbody id="m8-data-body"></tbody>
+                </table>
+              </div>
+              <div>
+                <div class="kpi-grid">
+                  <div class="kpi"><div class="kpi-label">Fitted Shape β̂</div><div class="kpi-val c-cyan" id="m8-fit-b">—</div></div>
+                  <div class="kpi"><div class="kpi-label">Fitted Scale θ̂</div><div class="kpi-val c-emerald" id="m8-fit-th">—</div></div>
+                  <div class="kpi"><div class="kpi-label">Fit Quality R²</div><div class="kpi-val c-amber" id="m8-fit-r2">—</div></div>
+                  <div class="kpi"><div class="kpi-label">Estimated B₁₀</div><div class="kpi-val c-violet" id="m8-fit-b10">—</div></div>
+                </div>
+                <p class="card-sub" id="m8-fit-status" role="status"></p><div class="canvas-box" style="height:260px;"><canvas id="m8-plot-canvas"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chief Engineer Capstone -->
+        <div class="subtab-pane" id="m8-capstone">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🏆 Chief Reliability Engineer — Budget Trade-Off Challenges</div>
+              <span class="card-sub">Pick the best engineering lever for each real-world scenario and verify the live math.</span>
+            </div>
+            <div id="m8-cap-list"></div>
+          </div>
+        </div>
+
+        <!-- Master Concept Map -->
+        <div class="subtab-pane" id="m8-map">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px;">🗺️ Master Concept Map — Click Any Node to Jump</div>
+            <div class="cmap-grid" id="m8-cmap"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Floating Tooltip -->
+<div id="eq-tooltip"></div>
+
+<!-- Draggable & Dockable Symbol Intuition Card -->
+<div id="intuition-card">
+  <div class="ic-head" id="ic-drag-handle">
+    <span class="ic-sym" id="ic-sym">β</span>
+    <span style="font-size:11px;color:var(--muted);flex:1;">Symbol Intuition Card</span>
+    <div class="ic-actions">
+      <button class="ic-icon-btn" id="ic-dock" title="Minimize / Dock">_</button>
+      <button class="ic-icon-btn" id="ic-close" title="Close">✕</button>
+    </div>
+  </div>
+  <div class="ic-body">
+    <div id="ic-name" style="font-weight:700;color:#fff;margin-bottom:4px;"></div>
+    <div id="ic-desc" style="color:var(--muted);margin-bottom:5px;"></div>
+    <div id="ic-analogy" style="font-size:11.5px;color:var(--amber);"></div>
+    <div class="ic-live" id="ic-live"></div>
+    <div class="ic-alias" id="ic-alias"></div>
+    <div style="font-size:10.5px;color:var(--dim);margin-top:6px;">Related symbols:</div>
+    <div class="ic-rel" id="ic-rel"></div>
+  </div>
+</div>
+
+<!-- Printable 1-Page Study Sheet -->
+<div id="print-sheet">
+  <h1>Weibull Reliability Lab Pro v3.0 — 1-Page Study Sheet</h1>
+  <p>Generated offline from Weibull Reliability Lab Pro.</p>
+  <h2>1. Core Formulas &amp; Symbol Aliases</h2>
+  <table>
+    <thead><tr><th>Concept</th><th>Formula</th><th>Common Textbook Aliases</th></tr></thead>
+    <tbody>
+      <tr><td>Reliability / Survival</td><td>R(t) = exp[−((t − t₀)/θ)^β] for t &gt; t₀; R(t)=1 for t ≤ t₀</td><td>θ = η (scale), t₀ = γ (location)</td></tr>
+      <tr><td>Hazard Rate</td><td>h(t) = (β/θ)((t − t₀)/θ)^(β−1)</td><td>h(t) = λ(t) (instantaneous failure rate)</td></tr>
+      <tr><td>PDF &amp; Cum. Hazard</td><td>f(t) = h(t)·R(t)  |  H(t) = (t/θ)^β</td><td>f(t) is density (hr⁻¹), not probability</td></tr>
+      <tr><td>MTTF &amp; B-Life</td><td>MTTF = t₀ + θ·Γ(1 + 1/β)  |  t_d = t₀ + θ(−ln R)^(1/β)</td><td>R(θ) = e⁻¹ = 0.3679 always</td></tr>
+      <tr><td>Burn-In Conditional</td><td>R(t | T₀) = exp{−[((t+T₀)/θ)^β − (T₀/θ)^β]}</td><td>Helps only if β &lt; 1; memoryless if β = 1</td></tr>
+      <tr><td>Series &amp; Parallel</td><td>Series θ_sys = [Σ(1/θ_i)^β]^(−1/β)  |  2-Par Gain = 2 − 2^(−1/β)</td><td>Series adds hazards: h_sys = Σ h_i</td></tr>
+    </tbody>
+  </table>
+  <h2>2. Your Unlocked Exam Notes &amp; Mistake Log</h2>
+  <div id="print-notes-box" class="ps-note">No exam mistakes logged yet—great job!</div>
+</div>
+
+<script>
+/* ============================================================================
+   1. HIGH-PRECISION OFFLINE MATH ENGINE (Bug-Hardened)
+   ============================================================================ */
+const MathLib = {
+  gamma(z) {
+    if (!isFinite(z) || z <= 0) return NaN;
+    if (z > 171.624) return Infinity; // double precision limit
+    const g = 7;
+    const p = [
+      0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+      771.32342877765313, -176.61502916214059, 12.507343278686905,
+      -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+    ];
+    if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * this.gamma(1 - z));
+    z -= 1;
+    let x = p[0];
+    for (let i = 1; i < g + 2; i++) x += p[i] / (z + i);
+    const t = z + g + 0.5;
+    return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+  },
+  normPDF(z) { return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI); },
+  normCDF(z) {
+    const sign = z < 0 ? -1 : 1;
+    const x = Math.abs(z) / Math.SQRT2;
+    const t = 1 / (1 + 0.3275911 * x);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return 0.5 * (1 + sign * y);
+  },
+  // Strict piecewise guards for 2P & 3P Weibull
+  wR(t, th, b, t0 = 0) {
+    if (t <= t0) return 1;
+    return Math.exp(-Math.pow((t - t0) / th, b));
+  },
+  wF(t, th, b, t0 = 0) { return -Math.expm1(-this.wH(t, th, b, t0)); },
+  wH(t, th, b, t0 = 0) {
+    if (t <= t0) return 0;
+    return Math.pow((t - t0) / th, b);
+  },
+  wLambda(t, th, b, t0 = 0) {
+    if (t < t0) return 0;
+    if (t === t0) return b < 1 ? Infinity : b === 1 ? 1/th : 0;
+    const u = (t - t0) / th;
+    return (b / th) * Math.pow(u, b - 1);
+  },
+  wf(t, th, b, t0 = 0) {
+    if (t < t0) return 0;
+    const H = this.wH(t, th, b, t0);
+    return H === Infinity ? 0 : this.wLambda(t, th, b, t0) * Math.exp(-H);
+  },
+  wMTTF(th, b, t0 = 0) { return t0 + th * this.gamma(1 + 1 / b); },
+  wVar(th, b) {
+    const g1 = this.gamma(1 + 1 / b);
+    const g2 = this.gamma(1 + 2 / b);
+    return th * th * Math.max(0, g2 - g1 * g1);
+  },
+  wSD(th, b) { return Math.sqrt(this.wVar(th, b)); },
+  wMedian(th, b, t0 = 0) { return t0 + th * Math.pow(Math.LN2, 1 / b); },
+  wMode(th, b, t0 = 0) { return b <= 1 ? t0 : t0 + th * Math.pow((b - 1) / b, 1 / b); },
+  wDesignLife(R, th, b, t0 = 0) {
+    return t0 + th * Math.pow(-Math.log(Math.max(Number.MIN_VALUE, Math.min(1, R))), 1 / b);
+  },
+  wCondR(t, T0, th, b) {
+    return Math.exp(-(Math.pow((t + T0) / th, b) - Math.pow(T0 / th, b)));
+  },
+  regime(b) {
+    if (b < 1) return { code: 'DFR', label: 'DFR (Infant Mortality)', colKey: 'violet' };
+    if (b === 1) return { code: 'CFR', label: 'CFR (Random / Exp)', colKey: 'cyan' };
+    return { code: 'IFR', label: 'IFR (Wear-Out)', colKey: 'red' };
+  }
+};
+
+/* Colorblind-Safe Dynamic Canvas Palette */
+function getPalette() {
+  const cb = document.body.classList.contains('cb-safe');
+  return cb ? {
+    cyan: '#009e73', emerald: '#56b4e9', red: '#d55e00', amber: '#e69f00', violet: '#cc79a7',
+    muted: '#a3b2cf', dim: '#6f82a6', grid: '#23324f'
+  } : {
+    cyan: '#38bdf8', emerald: '#34d399', red: '#f87171', amber: '#fbbf24', violet: '#a78bfa',
+    muted: '#a3b2cf', dim: '#6f82a6', grid: '#23324f'
+  };
+}
+
+function prepCanvas(canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(240, Math.round(rect.width));
+  const h = Math.max(90, Math.round(rect.height));
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function checkPOE(fbId, ok, msg) {
+  const el = document.getElementById(fbId);
+  el.style.color = ok ? 'var(--emerald)' : 'var(--red)';
+  el.textContent = (ok ? '✓ ' : '✗ ') + msg;
+}
+
+/* ============================================================================
+   2. APP STATE, NAVIGATION & PERSISTENCE
+   ============================================================================ */
+const MODULES = [
+  { id: 0, title: 'Welcome, Engineer', sub: '60-sec drone motor hook' },
+  { id: 1, title: 'Intuition & Cohort Lab', sub: 'N=10..1000 & PDF vs Hazard' },
+  { id: 2, title: 'Two Dials & Bathtub', sub: 'Calculus Lens & [t₁,t₂]' },
+  { id: 3, title: 'Metrics, Gamma & B-Life', sub: 'Skewness, MTTF vs MTBF' },
+  { id: 4, title: 'Burn-In & Yield Optimizer', sub: 'R(t|T₀) & scrap trade-off' },
+  { id: 5, title: '3-Parameter Weibull', sub: 'Delay t₀ & σ caliper' },
+  { id: 6, title: 'Series, Parallel & Mixed', sub: 'RBD flow & bottleneck' },
+  { id: 7, title: '4-Dist Duel & Exam Solver', sub: '8 problems + diagnostics' },
+  { id: 8, title: 'Lab Data, Capstone & Map', sub: 'Censoring + trade-offs' }
+];
+
+const App = {
+  currentMod: 0, paused: true, speed: 1, mode: 'concept',
+  visited: new Set([0]), examsSolved: new Set(), mistakeLog: [],
+  rafId: null,
+
+  loadState() {
+    try {
+      const raw = localStorage.getItem('weibull_lab_pro_v2');
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (Array.isArray(d.visited)) d.visited.forEach(v => this.visited.add(v));
+        if (Array.isArray(d.examsSolved)) d.examsSolved.forEach(v => this.examsSolved.add(v));
+      }
+    } catch (e) { /* safe in-memory fallback */ }
+  },
+  saveState() {
+    try {
+      localStorage.setItem('weibull_lab_pro_v2', JSON.stringify({
+        visited: [...this.visited], examsSolved: [...this.examsSolved]
+      }));
+    } catch (e) {}
+  },
+  updateProgress() {
+    document.getElementById('prog-mod-txt').textContent = `${this.visited.size}/9`;
+    document.getElementById('prog-mod-bar').style.width = `${(this.visited.size / 9) * 100}%`;
+    document.getElementById('prog-exam-txt').textContent = `${this.examsSolved.size}/8`;
+    document.getElementById('prog-exam-bar').style.width = `${(this.examsSolved.size / 8) * 100}%`;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('visited', this.visited.has(Number(b.dataset.mod))));
+  },
+  switchMod(id) {
+    if (!Number.isInteger(id) || !MODULES[id]) return;
+    this.currentMod = id;
+    window.scrollTo(0,0);
+    document.getElementById("btn-step-one").disabled = id !== 1;
+    document.getElementById("btn-play-pause").disabled = id !== 1 && id !== 6;
+    this.visited.add(id);
+    this.saveState();
+    document.querySelectorAll('.module-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById(`mod-${id}`).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.mod) === id));
+    const m = MODULES[id];
+    document.getElementById('bc-mod').textContent = `Module ${id}`;
+    document.getElementById('bc-title').textContent = m.title;
+    this.closeDrawer();
+    this.updateProgress();
+    requestAnimationFrame(() => redrawActiveModule());
+  },
+  setMode(mode) {
+    this.mode = mode;
+    document.body.classList.toggle('mode-exam', mode === 'exam');
+    document.body.classList.toggle('mode-concept', mode === 'concept');
+    document.getElementById('mode-concept-btn').classList.toggle('active', mode === 'concept');
+    document.getElementById('mode-exam-btn').classList.toggle('active', mode === 'exam');
+    const dict = mode === 'concept' ? {
+      R: 'Survival probability R(t)', F: 'Failure probability F(t)', pdf: 'Failure density f(t)',
+      haz: 'Danger Rate for Survivors h(t)', beta: 'Aging Shape', theta: '63.2% Benchmark'
+    } : {
+      R: 'Reliability R(t)', F: 'Unreliability F(t)', pdf: 'PDF f(t)',
+      haz: 'Hazard Rate h(t)', beta: 'Shape Parameter', theta: 'Scale Parameter'
+    };
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
+    });
+    redrawActiveModule();
+  },
+  togglePause() {
+    this.paused = !this.paused;
+    document.getElementById('btn-play-pause').textContent = this.paused ? '▶ Play' : '⏸ Pause';
+  },
+  closeDrawer() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-backdrop').classList.remove('open');
+  }
+};
+
+/* ============================================================================
+   3. SYMBOL INTUITION CARD (Draggable, Dockable, Viewport-Clamped)
+   ============================================================================ */
+const SYMBOLS = {
+  beta: { sym: 'β', name: 'Shape Parameter (Weibull Slope)', desc: 'Controls how failure risk evolves with age.', analogy: 'β<1: bad solder; β=1: random shocks; β>1: mechanical wear-out.', alias: 'Aliases: β (shape), m (Weibull modulus in materials)', rel: ['theta', 'lambda', 'gamma'] },
+  theta: { sym: 'θ', name: 'Scale Parameter (Characteristic Life)', desc: 'Time where 63.2% have failed and 36.8% survive (R(θ)=e⁻¹).', analogy: 'Stretches or compresses the timeline.', alias: 'Aliases: θ (theta) or η (eta) in textbooks/Minitab', rel: ['beta', 'MTTF', 'R'] },
+  t0: { sym: 't₀', name: 'Location Parameter (Guaranteed Life)', desc: 'Minimum failure-free delay before failures can physically begin.', analogy: 'Crack initiation or protective coating penetration time.', alias: 'Aliases: t₀ or γ (gamma) or δ (threshold)', rel: ['theta', 'MTTF'] },
+  lambda: { sym: 'h(t)', name: 'Hazard Rate (Instantaneous Failure Rate)', desc: 'Conditional failure rate among survivors at time t (units: hr⁻¹).', analogy: 'Instantaneous risk per unit time among survivors; over a short interval Δt, probability ≈ h(t)Δt.', alias: 'Aliases: h(t) or λ(t) or z(t)', rel: ['f', 'R', 'H'] },
+  H: { sym: 'H(t)', name: 'Cumulative Hazard Function', desc: 'Area under hazard curve: H(t) = (t/θ)^β. Can exceed 1.0!', analogy: 'Accumulated exposure to failure risk, not the number of replacements; R(t)=e^(-H(t)).', alias: 'Aliases: H(t) or Λ(t)', rel: ['lambda', 'R'] },
+  R: { sym: 'R(t)', name: 'Reliability Function (% Still Alive)', desc: 'Probability of surviving past time t: R(t) = exp[−(t/θ)^β].', analogy: 'Fraction of the original fleet still running.', alias: 'Aliases: R(t) or S(t) (Survival function)', rel: ['F', 'lambda', 'theta'] },
+  F: { sym: 'F(t)', name: 'Unreliability CDF (% Dead So Far)', desc: 'Cumulative failure probability by time t: F(t) = 1 − R(t).', analogy: 'Fraction of fleet already failed.', alias: 'Aliases: F(t) (CDF)', rel: ['R', 'f'] },
+  f: { sym: 'f(t)', name: 'Probability Density Function (PDF)', desc: 'Unconditional failure density out of original fleet (units: hr⁻¹).', analogy: 'Probability is the integral of f(t) over an interval; f(t)·Δt is only a short-interval approximation.', alias: 'Aliases: f(t) = dF/dt = h(t)·R(t)', rel: ['lambda', 'R', 'F'] },
+  gamma: { sym: 'Γ(x)', name: 'Gamma Function', desc: 'Smooth factorial generalization used in Weibull MTTF & variance.', analogy: 'A small multiplier (~0.88–1.0 for β≥1) turning θ into MTTF.', alias: 'Γ(n) = (n−1)! for integers', rel: ['MTTF', 'beta'] },
+  T0: { sym: 'T₀', name: 'Burn-In / Operating Age', desc: 'Time already survived before starting a new mission of length t.', analogy: 'Factory screening duration.', alias: 'Used in R(t | T₀)', rel: ['R', 'beta'] },
+  Ba: { sym: 'Bα', name: 'B-Life / Design Life', desc: 'Time when α% have failed: t_d = t₀ + θ(−ln R)^(1/β).', analogy: 'B10 = 90% survive (standard bearing/warranty spec).', alias: 'Aliases: B10, L10, t_d', rel: ['R', 'theta', 'beta'] },
+  MTTF: { sym: 'MTTF', name: 'Mean Time To Failure', desc: 'Expected average life: t₀ + θ·Γ(1 + 1/β).', analogy: 'Non-repairable average life (vs MTBF for repairable systems).', alias: 'Area under R(t)', rel: ['theta', 'gamma', 'Ba'] },
+  theta_sys: { sym: 'θ_sys', name: 'Series System Characteristic Life', desc: 'Combined scale for competing modes: [Σ(1/θ_i)^β]^(−1/β).', analogy: 'Weakest-link chain—always shorter than shortest mode.', alias: 'Competing risks scale', rel: ['theta', 'beta'] }
+};
+
+function clampCardToViewport() {
+  const card = document.getElementById('intuition-card');
+  if (card.style.display !== 'block') return;
+  const r = card.getBoundingClientRect();
+  const maxL = Math.max(8, window.innerWidth - r.width - 8);
+  const maxT = Math.max(8, window.innerHeight - r.height - 8);
+  if (card.style.left) {
+    card.style.left = `${Math.max(8, Math.min(maxL, parseFloat(card.style.left)))}px`;
+    card.style.top = `${Math.max(8, Math.min(maxT, parseFloat(card.style.top)))}px`;
+  }
+}
+
+function openIntuitionCard(key) {
+  const s = SYMBOLS[key]; if (!s) return;
+  const card = document.getElementById('intuition-card');
+  card.classList.remove('docked');
+  document.getElementById('ic-sym').textContent = s.sym;
+  document.getElementById('ic-name').textContent = s.name;
+  document.getElementById('ic-desc').textContent = s.desc;
+  document.getElementById('ic-analogy').textContent = s.analogy;
+  document.getElementById('ic-alias').textContent = s.alias;
+  const b = Number(document.getElementById('m2-b')?.value || 2);
+  const th = Number(document.getElementById('m2-th')?.value || 1000);
+  document.getElementById('ic-live').textContent = `Current Mod 2: β=${b.toFixed(2)}, θ=${th}h, MTTF=${MathLib.wMTTF(th, b).toFixed(1)}h`;
+  const rel = document.getElementById('ic-rel');
+  rel.innerHTML = '';
+  (s.rel || []).forEach(rk => {
+    if (!SYMBOLS[rk]) return;
+    const ch = document.createElement('button');
+    ch.className = 'chip'; ch.style.padding = '2px 8px'; ch.style.fontSize = '10.5px';
+    ch.textContent = SYMBOLS[rk].sym;
+    ch.onclick = () => openIntuitionCard(rk);
+    rel.appendChild(ch);
+  });
+  card.style.display = 'block';
+  clampCardToViewport();
+}
+
+function initTooltipsAndCard() {
+  const tt = document.getElementById('eq-tooltip');
+  document.addEventListener('mouseover', e => {
+    const eq = e.target.closest('.eq');
+    if (!eq || !eq.dataset.syms) return;
+    const keys = eq.dataset.syms.split(',').map(s => s.trim()).filter(k => SYMBOLS[k]);
+    if (!keys.length) return;
+    tt.innerHTML = `<div class="tt-title">Formula Symbol Decoder</div>` + keys.map(k =>
+      `<div class="tt-row"><span class="tt-sym">${SYMBOLS[k].sym}</span><span>${SYMBOLS[k].name}</span></div>`
+    ).join('');
+    tt.style.display = 'block';
+  });
+  document.addEventListener('mousemove', e => {
+    if (tt.style.display === 'block') {
+      tt.style.left = `${Math.max(10, Math.min(window.innerWidth - 335, e.clientX + 14))}px`;
+      tt.style.top = `${Math.max(10, Math.min(window.innerHeight - 170, e.clientY + 14))}px`;
+    }
+  });
+  document.addEventListener('mouseout', e => { if (e.target.closest('.eq')) tt.style.display = 'none'; });
+  document.addEventListener('click', e => {
+    const symEl = e.target.closest('[data-sym]');
+    if (symEl) openIntuitionCard(symEl.dataset.sym);
+  });
+
+  const card = document.getElementById('intuition-card');
+  document.getElementById('ic-close').onclick = () => { card.style.display = 'none'; };
+  document.getElementById('ic-dock').onclick = () => { card.classList.toggle('docked'); clampCardToViewport(); };
+
+  // Window-level pointer events with strict clamping
+  let drag = null;
+  document.getElementById('ic-drag-handle').addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    const r = card.getBoundingClientRect();
+    drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const r = card.getBoundingClientRect();
+    card.style.left = `${Math.max(8, Math.min(window.innerWidth - r.width - 8, e.clientX - drag.dx))}px`;
+    card.style.top = `${Math.max(8, Math.min(window.innerHeight - r.height - 8, e.clientY - drag.dy))}px`;
+    card.style.right = 'auto'; card.style.bottom = 'auto';
+  });
+  window.addEventListener('pointerup', () => { drag = null; });
+  window.addEventListener('resize', clampCardToViewport);
+}
+
+/* ============================================================================
+   4. MODULE 1: COHORT LAB (N=10..1000, Re-Roll, Spotlight, Tour)
+   ============================================================================ */
+const Mod1 = {
+  b: 2.0, th: 1000, N: 1000, t: 0, maxT: 2200, units: [], tourStep: -1,
+  tourSteps: [
+    { b: 2.0, th: 1000, t: 0, txt: 'Step 1: Meet your cohort at t = 0 h. Every bright dot is a working unit (β = 2.0 wear-out, θ = 1,000 h).' },
+    { b: 2.0, th: 1000, t: 700, txt: 'Step 2: Around 600–800 h, the PDF bars (Deaths / Original N) peak because many units are still alive AND wearing out.' },
+    { b: 2.0, th: 1000, t: 1000, txt: 'Step 3: At t = θ = 1,000 h, ~36.8% survive and ~63.2% have failed—this universal pivot holds for ANY β!' },
+    { b: 2.0, th: 1000, t: 1500, txt: 'Step 4: Look at the Spotlight cards! PDF drops because few units remain, yet Hazard (Died / Alive) keeps climbing!' },
+    { b: 0.5, th: 1000, t: 500, txt: 'Step 5: Flip to β = 0.5 (Bad Solder / Infant Mortality). Weak units die fast, so Hazard DROPS for the tough survivors!' }
+  ],
+
+  generateCohort(random = false) {
+    const arr = [];
+    for (let i = 0; i < this.N; i++) {
+      const u = random ? Math.max(1e-5, Math.min(0.99999, Math.random())) : (i + 0.5) / this.N;
+      arr.push(this.th * Math.pow(-Math.log(1 - u), 1 / this.b));
+    }
+    if (!random) {
+      let seed = 421337;
+      for (let i = arr.length - 1; i > 0; i--) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const j = seed % (i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+    this.units = arr;
+    this.maxT = Math.max(1800, Math.round(this.th * 2.2 / 200) * 200);
+    this.updateTable();
+  },
+
+  updateTable() {
+    const tbody = document.getElementById('m1-table-body');
+    const step = 200;
+    let html = '';
+    for (let s = 0; s < this.maxT; s += step) {
+      const e = s + step;
+      let aliveStart = 0, failBin = 0;
+      for (let i = 0; i < this.N; i++) {
+        if (this.units[i] > s) aliveStart++;
+        if (this.units[i] > s && this.units[i] <= e) failBin++;
+      }
+      const pdfPct = ((failBin / this.N) * 100).toFixed(1);
+      const hazPct = aliveStart > 0 ? ((failBin / aliveStart) * 100).toFixed(1) : '—';
+      const active = (this.t >= s && this.t < e) ? 'active-row' : '';
+      html += `<tr class="${active}"><td class="mono">${s}–${e}</td><td class="mono">${aliveStart}</td><td class="mono c-amber">${failBin}</td><td class="mono c-cyan">${pdfPct}%</td><td class="mono c-emerald">${hazPct}%</td></tr>`;
+    }
+    tbody.innerHTML = html;
+  },
+
+  stepOne() {
+    if (!App.paused) App.togglePause();
+    this.t = Math.min(this.maxT, Math.floor(this.t / 200) * 200 + 200);
+    this.updateTable();
+    this.draw();
+  },
+
+  tick(dt) {
+    if (App.currentMod !== 1) return;
+    if (!App.paused) {
+      if(this.t>=this.maxT) this.t=0;
+      this.t += dt * 160 * App.speed;
+      if (this.t >= this.maxT) { this.t = this.maxT; App.togglePause(); }
+    }
+    if (!App.paused || this._lastT !== this.t) this.draw();
+  },
+
+  draw() {
+    this._lastT = this.t;
+    const P = getPalette();
+    let alive = 0;
+    for (let i = 0; i < this.N; i++) if (this.units[i] > this.t) alive++;
+    document.getElementById('m1-kpi-t').textContent = `${Math.round(this.t)} h`;
+    document.getElementById('m1-kpi-alive').textContent = `${alive} / ${this.N}`;
+    document.getElementById('m1-kpi-fail').textContent = this.N - alive;
+    const reg = MathLib.regime(this.b);
+    const regEl = document.getElementById('m1-kpi-reg');
+    regEl.textContent = reg.label; regEl.style.color = P[reg.colKey];
+
+    // Live Spotlight for current 200h bin
+    const step = 200;
+    const binStart = Math.min(this.maxT-step, Math.floor(this.t / step) * step);
+    document.getElementById("m1-window").textContent = `Interval ${binStart}–${binStart+step} h (whole-bin totals, not instantaneous values).`;
+    document.querySelectorAll("#m1-table-body tr").forEach((row,i)=>row.classList.toggle("active-row",i===binStart/step));
+    const binEnd = binStart + step;
+    let bAlive = 0, bFail = 0;
+    for (let i = 0; i < this.N; i++) {
+      if (this.units[i] > binStart) bAlive++;
+      if (this.units[i] > binStart && this.units[i] <= binEnd) bFail++;
+    }
+    document.getElementById('m1-spot-pdf').textContent = `${bFail} / ${this.N} (${((bFail / this.N) * 100).toFixed(1)}%)`;
+    document.getElementById('m1-spot-pdf-rate').textContent = `≈ ${(bFail / (this.N * step)).toFixed(5)} hr⁻¹`;
+    document.getElementById('m1-spot-haz').textContent = `${bFail} / ${bAlive} (${bAlive ? ((bFail / bAlive) * 100).toFixed(1)+'%' : 'undefined: no survivors'})`;
+    document.getElementById('m1-spot-haz-rate').textContent = bAlive ? `≈ ${(bFail / (bAlive * step)).toFixed(5)} hr⁻¹` : "Not estimable (no survivors)";
+
+    // Unit Grid Canvas
+    const { ctx, w, h } = prepCanvas(document.getElementById('m1-grid-canvas'));
+    const cols = this.N <= 10 ? 5 : (this.N <= 50 ? 10 : (this.N <= 200 ? 20 : 50));
+    const rows = Math.ceil(this.N / cols);
+    const pad = 10, cw = (w - pad * 2) / cols, ch = (h - pad * 2) / rows;
+    const rad = Math.max(2, Math.min(cw, ch) * 0.34);
+
+    for (let i = 0; i < this.N; i++) {
+      const cx = pad + (i % cols) * cw + cw / 2;
+      const cy = pad + Math.floor(i / cols) * ch + ch / 2;
+      const ft = this.units[i];
+      if (ft > this.t) {
+        ctx.fillStyle = P.emerald;
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+      } else if (this.t - ft < 90) {
+        ctx.fillStyle = P.amber;
+        ctx.beginPath(); ctx.arc(cx, cy, rad * 1.25, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Dead dot (with X hatch for small N / CB-safe clarity)
+        ctx.fillStyle = '#1d2b45';
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+        if (this.N <= 50) {
+          ctx.strokeStyle = P.red; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(cx - rad * 0.6, cy - rad * 0.6); ctx.lineTo(cx + rad * 0.6, cy + rad * 0.6);
+          ctx.moveTo(cx + rad * 0.6, cy - rad * 0.6); ctx.lineTo(cx - rad * 0.6, cy + rad * 0.6); ctx.stroke();
+        }
+      }
+    }
+
+    // Dual Bar Charts + Smooth Theoretical Curves
+    const c2 = prepCanvas(document.getElementById('m1-chart-canvas'));
+    const g = c2.ctx, W = c2.w, H = c2.h, half = W / 2, bins = Math.ceil(this.maxT/step);
+    const pdfBars = [], hazBars = [];
+    for (let i = 0; i < bins; i++) {
+      const s = i * step, e = s + step;
+      let al = 0, fl = 0;
+      for (let j = 0; j < this.N; j++) {
+        if (this.units[j] > s) al++;
+        if (this.units[j] > s && this.units[j] <= e) fl++;
+      }
+      pdfBars.push(fl / (this.N * step));
+      hazBars.push(al > 0 ? fl / (al * step) : 0);
+    }
+    const maxPdf = Math.max(0.0012, ...pdfBars) * 1.2;
+    const maxHaz = Math.max(0.002, ...hazBars) * 1.2;
+    const curBin = Math.min(bins - 1, Math.floor(this.t / step));
+
+    const drawPanel = (x0, pw, title, vals, maxV, col, theoryFn) => {
+      g.fillStyle = '#a3b2cf'; g.font = '600 11px Inter, sans-serif';
+      g.fillText(title, x0 + 12, 16);
+      const top = 26, bot = H - 24, left = x0 + 14, right = x0 + pw - 10;
+      const bw = (right - left) / bins;
+      g.strokeStyle = P.grid; g.beginPath(); g.moveTo(left, bot); g.lineTo(right, bot); g.stroke();
+      for (let i = 0; i < bins; i++) {
+        const bh = Math.min(1, vals[i] / maxV) * (bot - top);
+        const bx = left + i * bw + 3;
+        g.fillStyle = i === curBin ? P.amber : (i < curBin ? col : 'rgba(56,189,248,0.2)');
+        g.fillRect(bx, bot - bh, Math.max(4, bw - 6), bh);
+        if (i % 2 === 0) {
+          g.fillStyle = P.dim; g.font = '9.5px JetBrains Mono, monospace';
+          g.fillText(`${i * step}`, bx, H - 9);
+        }
+      }
+      // Theoretical smooth curve overlay
+      g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.setLineDash([4, 3]);
+      g.beginPath();
+      for (let i = 1; i <= 80; i++) {
+        const tv = (i / 80) * (bins * step);
+        const yv = theoryFn(tv);
+        const px = left + (tv / (bins * step)) * (right - left);
+        const py = bot - Math.min(1, yv / maxV) * (bot - top);
+        if (i === 1) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.stroke(); g.setLineDash([]);
+    };
+
+    drawPanel(0, half - 4, 'PDF f(t) [hr⁻¹] — Original Fleet', pdfBars, maxPdf, P.cyan, tv => MathLib.wf(tv, this.th, this.b));
+    drawPanel(half + 4, half - 4, 'Hazard h(t) [hr⁻¹] — Survivors Only', hazBars, maxHaz, P.emerald, tv => MathLib.wLambda(tv, this.th, this.b));
+  },
+
+  setParams(b, th) {
+    this.b = b; this.th = th;
+    document.getElementById('m1-b').value = b; document.getElementById('m1-th').value = th;
+    document.getElementById('m1-b-val').textContent = b.toFixed(2);
+    document.getElementById('m1-th-val').textContent = `${th} h`;
+    this.t=0; this.generateCohort(false); this.draw();
+  },
+
+  showTourStep(idx) {
+    this.tourStep = idx;
+    const box = document.getElementById('m1-tour');
+    if (idx < 0 || idx >= this.tourSteps.length) { box.classList.remove('open'); return; }
+    box.classList.add('open');
+    const st = this.tourSteps[idx];
+    document.getElementById('m1-tour-badge').textContent = `GUIDED TOUR · STEP ${idx + 1} OF ${this.tourSteps.length}`;
+    document.getElementById('m1-tour-text').textContent = st.txt;
+    this.setParams(st.b, st.th); this.t = st.t;
+    if (!App.paused) App.togglePause();
+    this.draw(); this.updateTable();
+  },
+
+  init() {
+    document.getElementById('m1-b').oninput = e => this.setParams(Number(e.target.value), this.th);
+    document.getElementById('m1-th').oninput = e => this.setParams(this.b, Number(e.target.value));
+    document.getElementById('m1-n-sel').onchange = e => { this.N = Number(e.target.value); this.t=0; this.generateCohort(true); this.draw(); };
+    document.getElementById('m1-btn-reroll').onclick = () => { this.t=0; this.generateCohort(true); this.draw(); };
+    document.getElementById('m1-btn-reset').onclick = () => { this.t = 0; this.draw(); };
+    document.getElementById('m1-btn-tour').onclick = () => this.showTourStep(0);
+    document.getElementById('m1-tour-prev').onclick = () => this.showTourStep(Math.max(0, this.tourStep - 1));
+    document.getElementById('m1-tour-next').onclick = () => this.showTourStep(this.tourStep + 1 < this.tourSteps.length ? this.tourStep + 1 : -1);
+    document.getElementById('m1-tour-close').onclick = () => this.showTourStep(-1);
+    document.getElementById('m1-tbl-toggle').onclick = () => {
+      const w = document.getElementById('m1-tbl-wrap');
+      w.style.display = w.style.display === 'none' ? 'block' : 'none';
+    };
+    this.generateCohort(false);
+  }
+};
+
+/* ============================================================================
+   5. MODULE 2: 2/4-CHART EXPLORER, CALCULUS LENS, LOCK AXES & BATHTUB
+   ============================================================================ */
+const Mod2 = {
+  b: 2.0, th: 1000, t: 500, t1: 500, t2: 800,
+  fullView: false, lockAxes: false, lockedMaxT: 2500, ghost: null, bt: [1.0, 1.0, 1.0],
+
+  setParams(b, th, t) {
+    this.b = b; this.th = th; this.t = t;
+    this.t1=th*0.5; this.t2=th*0.8;
+    if(App.currentMod===2&&!document.getElementById("m2-curves").classList.contains("active")) document.querySelector("[data-tab=m2-curves]").click();
+    document.getElementById('m2-b').value = b;
+    document.getElementById('m2-th').max=Math.max(2000,th); document.getElementById('m2-th').value = th;
+    document.getElementById('m2-t').max = Math.max(2.5 * th, 2);
+    document.getElementById('m2-t').step = th < 10 ? 0.02 : 5;
+    document.getElementById('m2-t').value = t;
+    this.draw();
+  },
+
+  draw() {
+    const P = getPalette();
+    const unit = 'h';
+    const horizon = this.lockAxes ? this.lockedMaxT : Math.max(2.5*this.th,2);
+    for(const [id,value] of [['m2-t',this.t],['m2-t1',this.t1],['m2-t2',this.t2]]) {
+      const el=document.getElementById(id); el.min=0; el.max=horizon; el.step='any'; el.value=Math.min(value,horizon);
+    }
+    this.t=Math.min(this.t,horizon); this.t1=Math.min(this.t1,horizon); this.t2=Math.min(this.t2,horizon);
+    document.getElementById('m2-b-val').textContent = this.b.toFixed(2);
+    document.getElementById('m2-th-val').textContent = `${this.th} ${unit}`;
+    document.getElementById('m2-t-val').textContent = `${Number(this.t.toPrecision(5))} ${unit}`;
+
+    const R = MathLib.wR(this.t, this.th, this.b);
+    const F = MathLib.wF(this.t,this.th,this.b);
+    const f = MathLib.wf(this.t, this.th, this.b);
+    const lam = MathLib.wLambda(this.t, this.th, this.b);
+    const H = MathLib.wH(this.t, this.th, this.b);
+
+    document.getElementById('m2-kpi-r').textContent = R.toFixed(4);
+    document.getElementById('m2-kpi-f').textContent = F.toFixed(4);
+    document.getElementById('m2-kpi-pdf').textContent = `${f.toFixed(5)} ${unit}⁻¹`;
+    document.getElementById('m2-kpi-lam').textContent = `${lam.toFixed(5)} ${unit}⁻¹`;
+    document.getElementById('m2-kpi-H').textContent = H.toFixed(3);
+
+    // Density > 1 auto badge
+    const peakF = MathLib.wf(Math.max(this.th * 0.05, MathLib.wMode(this.th, this.b)), this.th, this.b);
+    document.getElementById('m2-density-badge').style.display = peakF > 1.0 ? 'block' : 'none';
+
+    // Window [t1, t2] readout
+    const t1 = Math.min(this.t1,this.t2), t2 = Math.max(this.t1,this.t2);
+    document.getElementById('m2-t1-val').textContent = `${Number(t1.toPrecision(5))} h`;
+    document.getElementById('m2-t2-val').textContent = `${Number(t2.toPrecision(5))} h`;
+    const r1 = MathLib.wR(t1, this.th, this.b), r2 = MathLib.wR(t2, this.th, this.b);
+    const fleetF = Math.max(0, r1 - r2);
+    const survF = -Math.expm1(-(MathLib.wH(t2,this.th,this.b)-MathLib.wH(t1,this.th,this.b)));
+    document.getElementById('m2-win-fleet').textContent = `${(fleetF * 100).toFixed(1)}% (${Math.round(fleetF * 1000)} / 1000)`;
+    document.getElementById('m2-win-surv').textContent = `${(survF * 100).toFixed(1)}% (${Math.round(fleetF * 1000)} / ${Math.round(r1 * 1000)} alive)`;
+
+    // Calculus Lens Readout
+    const dtWin = this.th * 0.05;
+    const exactWin=R-MathLib.wR(this.t+dtWin,this.th,this.b);
+    document.getElementById("m2-worked").innerHTML=`<strong>Live calculation:</strong> t/θ = ${(this.t/this.th).toFixed(4)}; H = (t/θ)<sup>β</sup> = ${H.toFixed(4)}; R = e<sup>−H</sup> = ${R.toFixed(4)} (${(R*100).toFixed(2)}% survive); F = 1 − R = ${(F*100).toFixed(2)}%. <br><strong>Exact next-window probability:</strong> R(t) − R(t+Δt) = ${(exactWin*100).toFixed(3)}% (Δt=${dtWin.toPrecision(3)} h).`;
+    document.getElementById('m2-lens-readout').textContent =
+      `Calculus Lens @ t=${Number(this.t.toPrecision(5))}${unit}: Area under f(t) = F(t) = ${(F * 100).toFixed(1)}% | Small-window approximation ≈ f(t)·Δt = ${(f * dtWin * 100).toFixed(2)}%`;
+
+    // Canvas Height adapts to 2-Chart vs 4-Chart
+    const wrap = document.getElementById('m2-canvas-wrap');
+    wrap.style.height = this.fullView ? '440px' : '270px';
+    const { ctx, w, h } = prepCanvas(document.getElementById('m2-canvas'));
+    const maxT = this.lockAxes ? this.lockedMaxT : Math.max(this.th * 2.5, 2);
+    const hw = w / 2, hh = this.fullView ? h / 2 : h;
+
+    const panels = this.fullView ? [
+      { x: 0, y: 0, title: `1. % Still Alive R(t) [Gold=(θ, 0.368)]`, type: 'R' },
+      { x: hw, y: 0, title: `2. Danger Rate h(t) [${unit}⁻¹]`, type: 'lam' },
+      { x: 0, y: hh, title: `3. PDF f(t) [${unit}⁻¹] (Shaded Area = F(t))`, type: 'pdf' },
+      { x: hw, y: hh, title: `4. Unreliability F(t) (Tangent Slope = f(t))`, type: 'F' }
+    ] : [
+      { x: 0, y: 0, title: `1. % Still Alive R(t) [Gold=(θ, 0.368)]`, type: 'R' },
+      { x: hw, y: 0, title: `2. Danger Rate h(t) [${unit}⁻¹]`, type: 'lam' }
+    ];
+
+    panels.forEach(p => {
+      const pl = p.x + 44, pr = p.x + hw - 14, pt = p.y + 26, pb = p.y + hh - 24;
+      const pw = pr - pl, ph = pb - pt;
+      ctx.strokeStyle = '#1a2742'; ctx.strokeRect(p.x + 3, p.y + 3, hw - 6, hh - 6);
+      ctx.fillStyle = '#e8eefb'; ctx.font = '600 11px Inter, sans-serif'; ctx.fillText(p.title, pl, p.y + 18, Math.max(50,pr-pl));
+      ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, pb); ctx.lineTo(pr, pb); ctx.stroke();
+
+      // Safe Y-max (caps β<1 singularity at ~95th percentile)
+      let yMax = 1.05;
+      if (p.type === 'lam') {
+        const refT = this.b < 1 ? this.th * 0.10 : maxT;
+        yMax = Math.max(0.001, MathLib.wLambda(refT, this.th, this.b) * 1.35);
+      } else if (p.type === 'pdf') {
+        yMax = Math.max(0.001, peakF * 1.25);
+      }
+
+      const tx = v => pl + (Math.min(maxT, Math.max(0, v)) / maxT) * pw;
+      const ty = v => pb - Math.min(1, Math.max(0, v) / yMax) * ph;
+      ctx.font='10px sans-serif';ctx.fillStyle=P.muted;
+      for(let j=0;j<=4;j++){const value=j/4*maxT,x=tx(value);ctx.fillText(value.toPrecision(3),Math.min(pr-25,x-8),pb+14);}
+      for(let j=0;j<=4;j++){const value=j/4*yMax,y=ty(value);ctx.strokeStyle=P.grid;ctx.beginPath();ctx.moveTo(pl,y);ctx.lineTo(pr,y);ctx.stroke();ctx.fillStyle=P.muted;ctx.fillText(value===0?'0':(yMax<=.01?value.toExponential(1):value.toFixed(2)),p.x+3,y+3);}
+      ctx.fillStyle=P.muted;ctx.fillText('h',pr-8,pb+14);
+      ctx.save();ctx.beginPath();ctx.rect(pl,pt,pw,ph);ctx.clip();
+
+      // Ghost Curve
+      if (this.ghost) {
+        ctx.strokeStyle = 'rgba(163,178,207,0.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        for (let i = 1; i <= 100; i++) {
+          const tv = (i / 100) * maxT;
+          const yv = p.type === 'R' ? MathLib.wR(tv, this.ghost.th, this.ghost.b)
+            : p.type === 'F' ? MathLib.wF(tv, this.ghost.th, this.ghost.b)
+            : p.type === 'pdf' ? MathLib.wf(tv, this.ghost.th, this.ghost.b)
+            : MathLib.wLambda(tv, this.ghost.th, this.ghost.b);
+          if (i === 1) ctx.moveTo(tx(tv), ty(yv)); else ctx.lineTo(tx(tv), ty(yv));
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      // Calculus Lens Shading on PDF
+      if (p.type === 'pdf') {
+        ctx.fillStyle = 'rgba(56,189,248,0.22)';
+        ctx.beginPath(); ctx.moveTo(pl, pb);
+        for (let i = 1; i <= 90; i++) {
+          const tv = (i / 90) * Math.min(this.t, maxT);
+          ctx.lineTo(tx(tv), ty(MathLib.wf(tv, this.th, this.b)));
+        }
+        ctx.lineTo(tx(this.t), pb); ctx.closePath(); ctx.fill();
+        // Δt Window Shaper strip
+        ctx.fillStyle = 'rgba(251,191,36,0.45)';
+        ctx.fillRect(tx(this.t), ty(f), Math.max(4, tx(this.t + dtWin) - tx(this.t)), pb - ty(f));
+      }
+
+      // [t1, t2] shaded window on R(t)
+      if (p.type === 'R') {
+        ctx.fillStyle = 'rgba(251,191,36,0.12)';
+        ctx.fillRect(tx(t1), pt, Math.max(2, tx(t2) - tx(t1)), ph);
+      }
+
+      // Main Curve
+      ctx.strokeStyle = p.type === 'R' ? P.emerald : (p.type === 'F' ? P.red : (p.type === 'pdf' ? P.cyan : P.amber));
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 1; i <= 130; i++) {
+        const tv = (i / 130) * maxT;
+        const yv = p.type === 'R' ? MathLib.wR(tv, this.th, this.b)
+          : p.type === 'F' ? MathLib.wF(tv, this.th, this.b)
+          : p.type === 'pdf' ? MathLib.wf(tv, this.th, this.b)
+          : MathLib.wLambda(tv, this.th, this.b);
+        if (i === 1) ctx.moveTo(tx(tv), ty(yv)); else ctx.lineTo(tx(tv), ty(yv));
+      }
+      ctx.stroke();
+
+      // Singularity badge for β < 1 on hazard
+      if (p.type === 'lam' && this.b < 1) {
+        ctx.fillStyle = P.violet; ctx.font = '700 10px JetBrains Mono, monospace';
+        ctx.fillText('↑ → ∞ as t→0', pl + 6, pt + 12);
+      }
+
+      // Tangent slope line on F(t)
+      if (p.type === 'F' && Number.isFinite(f)) {
+        const d = maxT * 0.08;
+        ctx.strokeStyle = P.amber; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(tx(this.t - d), ty(F - f * d));
+        ctx.lineTo(tx(this.t + d), ty(F + f * d));
+        ctx.stroke();
+      }
+
+      // Universal Pivot on R(t)
+      if (p.type === 'R' && this.th <= maxT) {
+        ctx.fillStyle = P.amber;
+        ctx.beginPath(); ctx.arc(tx(this.th), ty(Math.exp(-1)), 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Crosshair at t
+      ctx.strokeStyle = 'rgba(251,191,36,0.7)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(tx(this.t), pt); ctx.lineTo(tx(this.t), pb); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    });
+  },
+
+  drawBathtub() {
+    const P = getPalette();
+    const { ctx, w, h } = prepCanvas(document.getElementById('m2-bt-canvas'));
+    const pl = 44, pr = w - 16, pt = 22, pb = h - 28, pw = pr - pl, ph = pb - pt;
+    const maxT = 2000, yMax = Math.max(0.006, ...Array.from({length:140},(_,i)=>{ const t=(i+1)*2000/140; return this.bt[0]*0.55*MathLib.wLambda(Math.max(15,t),400,0.5)+this.bt[1]*0.0008+this.bt[2]*1.1*MathLib.wLambda(t,1650,3.5); }))*1.08;
+    const tx = v => pl + (v / maxT) * pw, ty = v => pb - Math.min(1, v / yMax) * ph;
+    ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, pb); ctx.lineTo(pr, pb); ctx.stroke();
+    const [w1, w2, w3] = this.bt;
+    const l1 = t => w1 * 0.55 * MathLib.wLambda(Math.max(15, t), 400, 0.5);
+    const l2 = () => w2 * 0.0008;
+    const l3 = t => w3 * 1.1 * MathLib.wLambda(t, 1650, 3.5);
+    const drawC = (fn, col, lw, dash = []) => {
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (let i = 1; i <= 140; i++) {
+        const tv = (i / 140) * maxT;
+        if (i === 1) ctx.moveTo(tx(tv), ty(fn(tv))); else ctx.lineTo(tx(tv), ty(fn(tv)));
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    drawC(l1, P.violet, 1.4, [4, 4]);
+    drawC(l2, P.cyan, 1.4, [4, 4]);
+    drawC(l3, P.red, 1.4, [4, 4]);
+    drawC(t => l1(t) + l2(t) + l3(t), P.amber, 3);
+  },
+
+  init() {
+    document.getElementById('m2-b').oninput = e => { this.b = Number(e.target.value); this.draw(); };
+    document.getElementById('m2-th').oninput = e => { const th=Number(e.target.value); this.setParams(this.b,th,this.t/this.th*th); };
+    document.getElementById('m2-t').oninput = e => { this.t = Number(e.target.value); this.draw(); };
+    document.getElementById('m2-t1').oninput = e => { this.t1 = Number(e.target.value); this.draw(); };
+    document.getElementById('m2-t2').oninput = e => { this.t2 = Number(e.target.value); this.draw(); };
+    document.getElementById('m2-view-toggle').onclick = e => {
+      this.fullView = !this.fullView;
+      e.target.textContent = this.fullView ? 'View: Full 4-Chart Engineering' : 'View: Beginner (2 Charts)';
+      this.draw();
+    };
+    document.getElementById('m2-lock-axes').onclick = e => {
+      this.lockAxes = !this.lockAxes;
+      if (this.lockAxes) this.lockedMaxT = Math.max(this.th * 2.5, 2);
+      e.target.textContent = this.lockAxes ? '🔒 Lock Axes: ON' : '🔓 Lock Axes: OFF';
+      e.target.classList.toggle('active-toggle', this.lockAxes);
+      this.draw();
+    };
+    document.getElementById('m2-ghost-cap').onclick = () => { this.ghost = { b: this.b, th: this.th }; this.draw(); };
+    document.getElementById('m2-ghost-clr').onclick = () => { this.ghost = null; this.draw(); };
+    document.getElementById('m2-why-368').onclick = () => {
+      const p = document.getElementById('m2-pop-368');
+      p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    };
+    // Hover/drag Calculus Lens
+    const cv = document.getElementById('m2-canvas');
+    cv.addEventListener('mousemove', e => {
+      if (true) {
+        const rect = cv.getBoundingClientRect();
+        const hw = rect.width / 2;
+        const frac = Math.max(0.01, Math.min(0.99, ((e.clientX - rect.left) % hw - 44) / (hw - 58)));
+        const maxT = this.lockAxes ? this.lockedMaxT : Math.max(this.th * 2.5, 2);
+        this.t = frac * maxT;
+        document.getElementById('m2-t').value = this.t;
+        this.draw();
+      }
+    });
+    ['m2-bt1', 'm2-bt2', 'm2-bt3'].forEach((id, idx) => {
+      document.getElementById(id).oninput = e => {
+        this.bt[idx] = Number(e.target.value);
+        document.getElementById(`${id}-val`).textContent = `${this.bt[idx].toFixed(1)}×`;
+        this.drawBathtub();
+      };
+    });
+  }
+};
+
+/* ============================================================================
+   6. MODULE 3: METRICS, SKEWNESS, GAMMA & B-LIFE
+   ============================================================================ */
+const Mod3 = {
+  b: 2.0, th: 1000,
+  preset(th, b) {
+    this.th = th; this.b = b;
+    document.getElementById('m3-th').value = th; document.getElementById('m3-b').value = b;
+    this.draw();
+  },
+  buildTable() {
+    const rows = [
+      { b: 0.5, n: 'Strong infant mortality (MTTF = 2θ)' },
+      { b: 1.0, n: 'Exponential CFR (MTTF = σ = θ)' },
+      { b: 1.5, n: 'Moderate wear-out (Power Supply Q8)' },
+      { b: 2.0, n: 'Rayleigh / Bearing fatigue (Ex 4.1)' },
+      { b: 3.6, n: 'Zero skewness (Near-Normal bell)' },
+      { b: 5.0, n: 'Left-skewed rapid wear-out cliff' }
+    ];
+    document.getElementById('m3-gamma-tbl').innerHTML = rows.map(r => {
+      const g1 = MathLib.gamma(1 + 1 / r.b), g2 = MathLib.gamma(1 + 2 / r.b);
+      return `<tr class="clickable" onclick="Mod3.preset(Mod3.th, ${r.b})">
+        <td class="mono c-cyan">${r.b.toFixed(1)}</td><td class="mono">${(1 + 1 / r.b).toFixed(3)}</td>
+        <td class="mono c-emerald">${g1.toFixed(4)}</td><td class="mono c-violet">${Math.sqrt(Math.max(0, g2 - g1 * g1)).toFixed(4)}</td>
+        <td>${r.n}</td></tr>`;
+    }).join('');
+  },
+  draw() {
+    const P = getPalette();
+    document.getElementById('m3-b-val').textContent = this.b.toFixed(2);
+    document.getElementById('m3-th-val').textContent = `${this.th} h`;
+    const mttf = MathLib.wMTTF(this.th, this.b);
+    const med = MathLib.wMedian(this.th, this.b);
+    const mode = MathLib.wMode(this.th, this.b);
+    const b10 = MathLib.wDesignLife(0.90, this.th, this.b);
+    const b1 = MathLib.wDesignLife(0.99, this.th, this.b);
+
+    document.getElementById('m3-kpi-mttf').textContent = `${mttf.toFixed(1)} h`;
+    document.getElementById('m3-kpi-med').textContent = `${med.toFixed(1)} h`;
+    document.getElementById('m3-kpi-mode').textContent = `${mode.toFixed(1)} h`;
+    document.getElementById('m3-kpi-b10').textContent = `${b10.toFixed(1)} h`;
+    document.getElementById('m3-kpi-b1').textContent = `${b1.toFixed(1)} h`;
+
+    document.getElementById("m3-worked").innerHTML=`1 + 1/β = ${(1+1/this.b).toFixed(4)}; Γ = ${MathLib.gamma(1+1/this.b).toFixed(5)}; MTTF = ${this.th} × ${MathLib.gamma(1+1/this.b).toFixed(5)} = <b>${mttf.toFixed(2)} h</b><br>B₁₀ = θ × (−ln 0.9)^(1/β) = ${b10.toFixed(2)} h.`;
+    const failAtMttf = (MathLib.wF(mttf, this.th, this.b) * 100).toFixed(1);
+    document.getElementById('m3-reality-txt').innerHTML =
+      `At MTTF = ${mttf.toFixed(1)} h, <strong>${failAtMttf}%</strong> of your fleet has ALREADY failed! That's why engineers specify B₁₀ (${b10.toFixed(0)} h) or B₁ (${b1.toFixed(0)} h).`;
+
+    const skewPill = document.getElementById('m3-skew-pill');
+    if (this.b < 3.4) skewPill.textContent = `Right-Skewed (β=${this.b.toFixed(2)} < 3.6): Rare long-lifers pull MTTF above Median`;
+    else if (this.b <= 3.8) skewPill.textContent = `Near-Symmetric (β≈3.6): Mode ≈ Median ≈ MTTF (Bell Curve!)`;
+    else skewPill.textContent = `Left-Skewed (β=${this.b.toFixed(2)} > 3.6): Early stragglers pull MTTF below Mode`;
+
+    // Simulated 1,000-unit cohort mean verification
+    let sum = 0;
+    for (let i = 0; i < 1000; i++) sum += this.th * Math.pow(-Math.log(1 - (i + 0.5) / 1000), 1 / this.b);
+    document.getElementById('m3-sim-check').textContent = `1,000 evenly spaced quantiles — mean: ${(sum / 1000).toFixed(1)} h vs Formula MTTF: ${mttf.toFixed(1)} h (approx.)`;
+
+    // Main PDF Canvas with Flags
+    const { ctx, w, h } = prepCanvas(document.getElementById('m3-main-canvas'));
+    const pl = 38, pr = w - 14, pt = 24, pb = h - 26, pw = pr - pl, ph = pb - pt;
+    const maxT = Math.max(2000, this.th * 2.2, mttf*1.25);
+    const pk = MathLib.wf(Math.max(this.th * 0.08, mode), this.th, this.b) * 1.25;
+    const tx = v => pl + (Math.min(maxT, v) / maxT) * pw;
+    const ty = v => pb - Math.min(1, v / Math.max(0.001, pk)) * ph;
+
+    ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, pb); ctx.lineTo(pr, pb); ctx.stroke();
+    ctx.strokeStyle = P.cyan; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 1; i <= 120; i++) {
+      const tv = (i / 120) * maxT;
+      if (i === 1) ctx.moveTo(tx(tv), ty(MathLib.wf(tv, this.th, this.b)));
+      else ctx.lineTo(tx(tv), ty(MathLib.wf(tv, this.th, this.b)));
+    }
+    ctx.stroke();
+
+    [
+      { v: b1, l: 'B₁', c: P.violet, y: 0 }, { v: b10, l: 'B₁₀', c: P.red, y: 14 },
+      { v: mode, l: 'Mode', c: P.amber, y: 28 }, { v: med, l: 'Med', c: P.emerald, y: 42 },
+      { v: mttf, l: 'MTTF', c: P.cyan, y: 56 }
+    ].forEach(fl => {
+      const x = tx(fl.v);
+      ctx.strokeStyle = fl.c; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, pt + fl.y); ctx.lineTo(x, pb); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = fl.c; ctx.font = '700 10px JetBrains Mono, monospace';
+      ctx.fillText(fl.l, x + 3, pt + fl.y + 9);
+    });
+
+    // Gamma Curve
+    const c2 = prepCanvas(document.getElementById('m3-gamma-canvas'));
+    const g = c2.ctx, W = c2.w, H = c2.h;
+    const gl = 42, gr = W - 16, gt = 22, gb = H - 26, gw = gr - gl, gh = gb - gt;
+    const bx = v => gl + ((v - 0.4) / 5.7) * gw, gy = v => gb - ((v - 0.7) / 1.4) * gh;
+    g.strokeStyle = P.grid; g.beginPath(); g.moveTo(gl, gt); g.lineTo(gl, gb); g.lineTo(gr, gb); g.stroke();
+    g.strokeStyle = P.violet; g.lineWidth = 2.4; g.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const bv = 0.5 + (i / 120) * 5.5;
+      if (i === 0) g.moveTo(bx(bv), gy(MathLib.gamma(1 + 1 / bv)));
+      else g.lineTo(bx(bv), gy(MathLib.gamma(1 + 1 / bv)));
+    }
+    g.stroke();
+    const gVal = MathLib.gamma(1 + 1 / this.b);
+    g.fillStyle = P.amber; g.beginPath(); g.arc(bx(this.b), gy(gVal), 5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff'; g.font = '700 11px JetBrains Mono, monospace';
+    g.fillText(`Γ(1+1/${this.b.toFixed(1)}) = ${gVal.toFixed(3)}`, Math.min(gr - 130, bx(this.b) + 8), Math.max(gt + 14, gy(gVal) - 8));
+  },
+  init() {
+    this.buildTable();
+    document.getElementById('m3-b').oninput = e => { this.b = Number(e.target.value); this.draw(); };
+    document.getElementById('m3-th').oninput = e => { this.th = Number(e.target.value); this.draw(); };
+  }
+};
+
+/* ============================================================================
+   7. MODULE 4: BURN-IN SCREENING & YIELD-VS-GAIN OPTIMIZER
+   ============================================================================ */
+const Mod4 = {
+  b: 0.5, th: 500, T0: 100, t: 100,
+  preset(b, th, T0, t) {
+    this.b = b; this.th = th; this.T0 = T0; this.t = t;
+    document.getElementById('m4-b').value = b; document.getElementById('m4-th').value = th;
+    document.getElementById('m4-t0').value = T0; document.getElementById('m4-t').value = t;
+    this.draw();
+  },
+  draw() {
+    const P = getPalette();
+    document.getElementById('m4-b-val').textContent = this.b.toFixed(2);
+    document.getElementById('m4-th-val').textContent = `${this.th} h`;
+    document.getElementById('m4-t0-val').textContent = `${this.T0} h`;
+    document.getElementById('m4-t-val').textContent = `${this.t} h`;
+    document.getElementById('m4-plain-en').innerHTML =
+      `<strong>Plain English:</strong> <code>R(${this.t} | ${this.T0})</code> = Chance of lasting another <strong>${this.t} hrs</strong>, <em>GIVEN</em> it already survived <strong>${this.T0} hrs</strong> in factory burn-in.`;
+
+    // Highlight active regime card
+    document.getElementById('m4-reg-dfr').style.borderColor = this.b < 0.98 ? P.emerald : 'var(--border)';
+    document.getElementById('m4-reg-cfr').style.borderColor = (this.b >= 0.98 && this.b <= 1.02) ? P.amber : 'var(--border)';
+    document.getElementById('m4-reg-ifr').style.borderColor = this.b > 1.02 ? P.red : 'var(--border)';
+
+    const rNew = MathLib.wR(this.t, this.th, this.b);
+    const rCond = MathLib.wCondR(this.t, this.T0, this.th, this.b);
+    const delta = (rCond - rNew) * 100;
+    const scrapN = Math.round(1000 * MathLib.wF(this.T0, this.th, this.b));
+    const col = delta > 0.2 ? P.emerald : (delta < -0.2 ? P.red : P.amber);
+
+    document.getElementById('m4-kpi-rnew').textContent = rNew.toFixed(4);
+    const rcEl = document.getElementById('m4-kpi-rcond'); rcEl.textContent = rCond.toFixed(4); rcEl.style.color = col;
+    const dEl = document.getElementById('m4-kpi-delta'); dEl.textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} pp`; dEl.style.color = col;
+    document.getElementById('m4-kpi-scrap').textContent = `${scrapN} scrap / ${1000 - scrapN} ship`;
+
+    // 1. Curve Canvas
+    const c1 = prepCanvas(document.getElementById('m4-curve-canvas'));
+    const ctx = c1.ctx, w = c1.w, h = c1.h, pl = 36, pr = w - 12, pt = 22, pb = h - 24;
+    const maxT = Math.max(1000, this.t * 1.5);
+    const tx = v => pl + (v / maxT) * (pr - pl), ty = v => pb - v * (pb - pt);
+    ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, pb); ctx.lineTo(pr, pb); ctx.stroke();
+    ctx.strokeStyle = P.cyan; ctx.lineWidth = 1.8; ctx.setLineDash([4, 4]); ctx.beginPath();
+    for (let i = 0; i <= 80; i++) { const tv = (i / 80) * maxT; if (i === 0) ctx.moveTo(tx(tv), ty(MathLib.wR(tv, this.th, this.b))); else ctx.lineTo(tx(tv), ty(MathLib.wR(tv, this.th, this.b))); }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 0; i <= 80; i++) { const tv = (i / 80) * maxT; if (i === 0) ctx.moveTo(tx(tv), ty(MathLib.wCondR(tv, this.T0, this.th, this.b))); else ctx.lineTo(tx(tv), ty(MathLib.wCondR(tv, this.T0, this.th, this.b))); }
+    ctx.stroke();
+
+    // 2. Funnel Canvas
+    const c2 = prepCanvas(document.getElementById('m4-funnel-canvas'));
+    const g = c2.ctx, W = c2.w;
+    const shipped = 1000 - scrapN, custSurv = Math.round(shipped * rCond);
+    [
+      { l: 'Enter Burn-In', v: 1000, c: P.cyan, y: 36 },
+      { l: 'Scrapped', v: scrapN, c: P.red, y: 90 },
+      { l: 'Shipped', v: shipped, c: P.amber, y: 144 },
+      { l: 'Survive Mission', v: custSurv, c: P.emerald, y: 198 }
+    ].forEach(b => {
+      g.fillStyle = '#a3b2cf'; g.font = '11px Inter, sans-serif'; g.fillText(b.l, 12, b.y - 5);
+      const bw = (b.v / 1000) * (W - 80);
+      g.fillStyle = b.c; g.fillRect(12, b.y, bw, 18);
+      g.fillStyle = '#fff'; g.font = '700 11px JetBrains Mono, monospace'; g.fillText(`${b.v}`, 18 + bw, b.y + 13);
+    });
+
+    // 3. Yield-vs-Gain Trade-Off Chart across T0
+    const c3 = prepCanvas(document.getElementById('m4-tradeoff-canvas'));
+    const q = c3.ctx, W3 = c3.w, H3 = c3.h, l3 = 36, r3 = W3 - 12, t3 = 22, b3 = H3 - 24;
+    q.strokeStyle = P.grid; q.beginPath(); q.moveTo(l3, t3); q.lineTo(l3, b3); q.lineTo(r3, b3); q.stroke();
+    q.fillStyle = '#a3b2cf'; q.font = '600 10.5px Inter, sans-serif'; q.fillText('Scrap % (Red) vs Gain % (Green) vs T₀', l3, 14);
+    const maxT0 = 800;
+    const x3 = v => l3 + (v / maxT0) * (r3 - l3), y3 = pct => b3 - (Math.max(0, Math.min(100, pct)) / 100) * (b3 - t3);
+    q.strokeStyle = P.red; q.lineWidth = 2; q.beginPath();
+    for (let i = 0; i <= 60; i++) { const tv = (i / 60) * maxT0; const sc = MathLib.wF(tv, this.th, this.b) * 100; if (i === 0) q.moveTo(x3(tv), y3(sc)); else q.lineTo(x3(tv), y3(sc)); }
+    q.stroke();
+    q.strokeStyle = P.emerald; q.lineWidth = 2; q.beginPath();
+    for (let i = 0; i <= 60; i++) { const tv = (i / 60) * maxT0; const gn = Math.max(0, (MathLib.wCondR(this.t, tv, this.th, this.b) - rNew) * 100); if (i === 0) q.moveTo(x3(tv), y3(gn)); else q.lineTo(x3(tv), y3(gn)); }
+    q.stroke();
+    q.strokeStyle = P.amber; q.setLineDash([3, 3]); q.beginPath(); q.moveTo(x3(this.T0), t3); q.lineTo(x3(this.T0), b3); q.stroke(); q.setLineDash([]);
+  },
+  init() {
+    ['m4-b', 'm4-th', 'm4-t0', 'm4-t'].forEach(id => {
+      document.getElementById(id).oninput = () => {
+        this.b = Number(document.getElementById('m4-b').value);
+        this.th = Number(document.getElementById('m4-th').value);
+        this.T0 = Number(document.getElementById('m4-t0').value);
+        this.t = Number(document.getElementById('m4-t').value);
+        this.draw();
+      };
+    });
+  }
+};
+
+/* ============================================================================
+   8. MODULE 5: 3-PARAMETER WEIBULL + σ CALIPER + PIECEWISE WARNING
+   ============================================================================ */
+const Mod5 = {
+  t0: 250, th: 1000, b: 2.0, t: 600,
+  draw() {
+    const P = getPalette();
+    document.getElementById('m5-t0-val').textContent = `${this.t0} h`;
+    document.getElementById('m5-th-val').textContent = `${this.th} h`;
+    document.getElementById('m5-b-val').textContent = this.b.toFixed(2);
+    document.getElementById('m5-t-val').textContent = `${this.t} h`;
+
+    document.getElementById('m5-piecewise-warn').style.display = (this.t0 > 0 && this.t <= this.t0) ? 'block' : 'none';
+
+    const r3 = MathLib.wR(this.t, this.th, this.b, this.t0);
+    const m2 = MathLib.wMTTF(this.th, this.b, 0), m3 = MathLib.wMTTF(this.th, this.b, this.t0);
+    const sd = MathLib.wSD(this.th, this.b);
+
+    document.getElementById('m5-kpi-r').textContent = r3.toFixed(4);
+    document.getElementById('m5-kpi-piv').textContent = `${this.t0 + this.th} h (t₀+θ)`;
+    document.getElementById('m5-kpi-mttf').textContent = `${Math.round(m2)} → ${Math.round(m3)} h`;
+    document.getElementById('m5-kpi-sd').textContent = `${sd.toFixed(1)} h`;
+
+    const { ctx, w, h } = prepCanvas(document.getElementById('m5-canvas'));
+    const half = w / 2, maxT = 2600;
+    const drawSide = (x0, pw, title, isPdf) => {
+      const pl = x0 + 38, pr = x0 + pw - 12, pt = 28, pb = h - 28, cw = pr - pl, ch = pb - pt;
+      const tx = v => pl + (Math.min(maxT, v) / maxT) * cw;
+      const pk = isPdf ? MathLib.wf(Math.max(40, MathLib.wMode(this.th, this.b)), this.th, this.b) * 1.25 : 1.05;
+      const ty = v => pb - Math.min(1, v / Math.max(0.001, pk)) * ch;
+
+      ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, pb); ctx.lineTo(pr, pb); ctx.stroke();
+      ctx.fillStyle = '#e8eefb'; ctx.font = '600 11px Inter, sans-serif'; ctx.fillText(title, pl, 17);
+
+      if (this.t0 > 0) {
+        ctx.fillStyle = 'rgba(52,211,153,0.12)'; ctx.fillRect(pl, pt, tx(this.t0) - pl, ch);
+        ctx.fillStyle = P.emerald; ctx.font = '700 10px JetBrains Mono, monospace';
+        ctx.fillText(`t₀=${this.t0}h Delay`, pl + 4, pt + 13);
+      }
+      ctx.strokeStyle = isPdf ? P.cyan : P.emerald; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const tv = (i / 140) * maxT;
+        const yv = isPdf ? MathLib.wf(tv, this.th, this.b, this.t0) : MathLib.wR(tv, this.th, this.b, this.t0);
+        if (i === 0) ctx.moveTo(tx(tv), ty(yv)); else ctx.lineTo(tx(tv), ty(yv));
+      }
+      ctx.stroke();
+
+      // Rigid Spread Width (σ) Caliper on PDF
+      if (isPdf) {
+        const xL = tx(Math.max(this.t0, m3 - sd / 2)), xR = tx(m3 + sd / 2), yC = pt + 34;
+        ctx.strokeStyle = P.violet; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(xL, yC - 6); ctx.lineTo(xL, yC + 6); ctx.moveTo(xL, yC); ctx.lineTo(xR, yC); ctx.moveTo(xR, yC - 6); ctx.lineTo(xR, yC + 6); ctx.stroke();
+        ctx.fillStyle = P.violet; ctx.font = '700 10.5px JetBrains Mono, monospace';
+        ctx.fillText(`Width σ = ${sd.toFixed(0)}h (Invariant!)`, xL, yC - 8);
+      } else {
+        // 0.368 pivot at t0 + theta
+        ctx.fillStyle = P.amber;
+        ctx.beginPath(); ctx.arc(tx(this.t0 + this.th), ty(Math.exp(-1)), 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = P.amber; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(tx(this.t), pt); ctx.lineTo(tx(this.t), pb); ctx.stroke(); ctx.setLineDash([]);
+    };
+    drawSide(0, half - 4, 'PDF f(t) with Rigid Spread Caliper (σ)', true);
+    drawSide(half + 4, half - 4, 'Reliability R(t) — Pivot (0.368) at t₀ + θ', false);
+  },
+  init() {
+    ['m5-t0', 'm5-th', 'm5-b', 'm5-t'].forEach(id => {
+      document.getElementById(id).oninput = () => {
+        this.t0 = Number(document.getElementById('m5-t0').value);
+        this.th = Number(document.getElementById('m5-th').value);
+        this.b = Number(document.getElementById('m5-b').value);
+        this.t = Number(document.getElementById('m5-t').value);
+        this.draw();
+      };
+    });
+  }
+};
+
+/* ============================================================================
+   9. MODULE 6: SERIES, NON-IDENTICAL PARALLEL/STANDBY & MIXED BOTTLENECK
+   ============================================================================ */
+const Mod6 = {
+  sb: 1.5, sn: 5, thetas: [3600, 7200, 5850, 4780, 9300],
+  b1: 2.0, th1: 1000, b2: 2.0, th2: 1000, coldStandby: false,
+  psuTh: 1200, pmpTh: 1000, ccf: false, pulse: 0,
+
+  presetSeries(k) {
+    if (k === 'ex48') { this.sb = 1.5; this.sn = 5; this.thetas = [3600, 7200, 5850, 4780, 9300]; }
+    else { this.sb = 2.0; this.sn = 3; this.thetas = [2000, 3000, 6000, 4000, 5000]; }
+    document.getElementById('m6-sb').value = this.sb; document.getElementById('m6-sn').value = this.sn;
+    this.renderModeInputs(); this.drawSeries();
+  },
+  renderModeInputs() {
+    const w = document.getElementById('m6-mode-inputs'); w.innerHTML = '';
+    for (let i = 0; i < this.sn; i++) {
+      const d = document.createElement('div'); d.className = 'ctrl-group'; d.style.marginBottom = '6px';
+      d.innerHTML = `<div class="ctrl-head"><span>Mode ${i + 1} θ_${i + 1}</span><input type="number" min="200" max="20000" step="100" value="${this.thetas[i]}"></div>`;
+      d.querySelector('input').oninput = e => { this.thetas[i] = Math.max(100, Number(e.target.value) || 1000); this.drawSeries(); };
+      w.appendChild(d);
+    }
+  },
+  drawSeries() {
+    const P = getPalette();
+    document.getElementById('m6-sb-val').textContent = this.sb.toFixed(2);
+    document.getElementById('m6-sn-val').textContent = this.sn;
+    const act = this.thetas.slice(0, this.sn);
+    let s = 0; act.forEach(th => { s += Math.pow(1 / th, this.sb); });
+    const thSys = Math.pow(s, -1 / this.sb);
+    document.getElementById('m6-kpi-thsys').textContent = Math.round(thSys);
+    document.getElementById('m6-kpi-mttf').textContent = Math.round(MathLib.wMTTF(thSys, this.sb));
+    document.getElementById('m6-kpi-min').textContent = Math.round(Math.min(...act));
+
+    const { ctx, w, h } = prepCanvas(document.getElementById('m6-series-canvas'));
+    const pl = 38, pr = w - 12, pt = 20, pb = h - 24, maxT = Math.max(...act) * 1.2;
+    const tx = v => pl + (v / maxT) * (pr - pl), ty = v => pb - v * (pb - pt);
+    ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, pb); ctx.lineTo(pr, pb); ctx.stroke();
+    const cols = [P.cyan, P.emerald, P.amber, P.violet, '#f472b6'];
+    act.forEach((th, idx) => {
+      ctx.strokeStyle = cols[idx % cols.length]; ctx.lineWidth = 1.4; ctx.beginPath();
+      for (let i = 0; i <= 80; i++) { const tv = (i / 80) * maxT; if (i === 0) ctx.moveTo(tx(tv), ty(MathLib.wR(tv, th, this.sb))); else ctx.lineTo(tx(tv), ty(MathLib.wR(tv, th, this.sb))); }
+      ctx.stroke();
+    });
+    ctx.strokeStyle = P.red; ctx.lineWidth = 3; ctx.beginPath();
+    for (let i = 0; i <= 80; i++) { const tv = (i / 80) * maxT; if (i === 0) ctx.moveTo(tx(tv), ty(MathLib.wR(tv, thSys, this.sb))); else ctx.lineTo(tx(tv), ty(MathLib.wR(tv, thSys, this.sb))); }
+    ctx.stroke();
+  },
+  drawParallel() {
+    const P = getPalette();
+    document.getElementById('m6-b1-val').textContent = this.b1.toFixed(2);
+    document.getElementById('m6-th1-val').textContent = `${this.th1} h`;
+    document.getElementById('m6-b2-val').textContent = this.b2.toFixed(2);
+    document.getElementById('m6-th2-val').textContent = `${this.th2} h`;
+
+    const m1 = MathLib.wMTTF(this.th1, this.b1), m2 = MathLib.wMTTF(this.th2, this.b2);
+    // Numerical integration for general non-identical active parallel MTTF
+    let mSys = m1 + m2;
+    if (!this.coldStandby) {
+      if (Math.abs(this.b1 - this.b2) < 0.01 && Math.abs(this.th1 - this.th2) < 1) {
+        mSys = m1 * (2 - Math.pow(2, -1 / this.b1));
+      } else {
+        const dt = Math.max(this.th1*Math.pow(32,1/this.b1),this.th2*Math.pow(32,1/this.b2)) / 4000;
+        let area = 0;
+        for (let i = 0; i < 4000; i++) {
+          const tv = (i + 0.5) * dt;
+          const r1 = MathLib.wR(tv, this.th1, this.b1), r2 = MathLib.wR(tv, this.th2, this.b2);
+          area += (r1+r2-r1*r2) * dt;
+        }
+        mSys = area;
+      }
+    }
+    const gain = mSys / m1;
+    document.getElementById('m6-p-single').textContent = `${m1.toFixed(1)} h`;
+    document.getElementById('m6-p-par').textContent = `${mSys.toFixed(1)} h`;
+    document.getElementById('m6-p-gain').textContent = `${gain.toFixed(3)}×`;
+    document.getElementById('m6-par-note').textContent = this.coldStandby
+      ? `Cold Standby: Unit B sits turned OFF until Unit A fails → MTTF_sys = MTTF_A + MTTF_B (${gain.toFixed(2)}× boost!).`
+      : `Active Parallel: Both units age together! At high β (wear-out), both twins hit the wear-out cliff simultaneously, shrinking MTTF gain (though early reliability jumps!). The system hazard is generally not constant; its shape depends on both component distributions.`;
+
+    // Animated Mission Flow RBD
+    const rbd = prepCanvas(document.getElementById('m6-rbd-canvas'));
+    const g = rbd.ctx, W = rbd.w, H = rbd.h, cy = H / 2, x1 = W * 0.2, x2 = W * 0.8;
+    g.strokeStyle = P.cyan; g.lineWidth = 2; g.beginPath();
+    g.moveTo(20, cy); g.lineTo(x1, cy); g.moveTo(x1, cy - 24); g.lineTo(x1, cy + 24);
+    g.moveTo(x1, cy - 24); g.lineTo(x2, cy - 24); g.moveTo(x1, cy + 24); g.lineTo(x2, cy + 24);
+    g.moveTo(x2, cy - 24); g.lineTo(x2, cy + 24); g.moveTo(x2, cy); g.lineTo(W - 20, cy); g.stroke();
+    const px = x1 + ((this.pulse % 1) * (x2 - x1));
+    g.fillStyle = P.emerald;
+    g.beginPath(); g.arc(px, cy - 24, 4, 0, Math.PI * 2); g.fill();
+    if (!this.coldStandby) { g.beginPath(); g.arc(px, cy + 24, 4, 0, Math.PI * 2); g.fill(); }
+    [ { y: cy - 24, lbl: `Unit A (β=${this.b1.toFixed(1)})` }, { y: cy + 24, lbl: this.coldStandby ? `Unit B (Standby)` : `Unit B (β=${this.b2.toFixed(1)})` } ].forEach(u => {
+      g.fillStyle = '#16233d'; g.strokeStyle = P.emerald; g.lineWidth = 1.6;
+      g.fillRect(W / 2 - 64, u.y - 13, 128, 26); g.strokeRect(W / 2 - 64, u.y - 13, 128, 26);
+      g.fillStyle = '#fff'; g.font = '700 11px JetBrains Mono, monospace'; g.fillText(u.lbl, W / 2 - 54, u.y + 4);
+    });
+
+    // Dual Plot: Left R_sys(t), Right System Hazard h_sys(t)
+    const { ctx, w, h } = prepCanvas(document.getElementById('m6-par-canvas'));
+    const half = w / 2, maxT = Math.max(this.th1, this.th2) * 2.4;
+    const rSysFn = tv => {
+      if(tv<=0) return 1;
+      const r1=MathLib.wR(tv,this.th1,this.b1),r2=MathLib.wR(tv,this.th2,this.b2);
+      if(!this.coldStandby) return r1+r2-r1*r2;
+      // Integrate over A's failure CDF rather than its possibly singular density.
+      const F1=MathLib.wF(tv,this.th1,this.b1); let sum=0;
+      for(let i=0;i<160;i++){const u=F1*(i+.5)/160; const x=this.th1*Math.pow(-Math.log1p(-u),1/this.b1);sum+=MathLib.wR(Math.max(0,tv-x),this.th2,this.b2);}
+      return Math.min(1,r1+F1*sum/160);
+    };
+    const hSysFn = tv => {
+      const r = rSysFn(tv);
+      if (r <= 0) return NaN;
+      if(!this.coldStandby){ const a=MathLib.wR(tv,this.th1,this.b1),b=MathLib.wR(tv,this.th2,this.b2);return (MathLib.wf(tv,this.th1,this.b1)*(1-b)+MathLib.wf(tv,this.th2,this.b2)*(1-a))/r; }
+      const dt = 2;
+      const f = Math.max(0, (rSysFn(Math.max(0, tv - dt)) - rSysFn(tv + dt)) / (2 * dt));
+      return f / r;
+    };
+    // Left R(t)
+    const pl = 38, pr = half - 14, pt = 22, pb = h - 24;
+    ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, pb); ctx.lineTo(pr, pb); ctx.stroke();
+    ctx.fillStyle = '#e8eefb'; ctx.font = '600 11px Inter, sans-serif'; ctx.fillText(this.coldStandby?'Reliability: A vs Cold Standby':'Reliability: A vs Active Parallel', pl, 15);
+    ctx.strokeStyle = P.cyan; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.8; ctx.beginPath();
+    for (let i = 0; i <= 80; i++) { const tv = (i / 80) * maxT; if (i === 0) ctx.moveTo(pl + (tv / maxT) * (pr - pl), pb - MathLib.wR(tv, this.th1, this.b1) * (pb - pt)); else ctx.lineTo(pl + (tv / maxT) * (pr - pl), pb - MathLib.wR(tv, this.th1, this.b1) * (pb - pt)); }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = P.emerald; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 0; i <= 80; i++) { const tv = (i / 80) * maxT; if (i === 0) ctx.moveTo(pl + (tv / maxT) * (pr - pl), pb - rSysFn(tv) * (pb - pt)); else ctx.lineTo(pl + (tv / maxT) * (pr - pl), pb - rSysFn(tv) * (pb - pt)); }
+    ctx.stroke();
+
+    // Right h_sys(t)
+    const rl = half + 38, rr = w - 14, yMaxH = 0.004;
+    ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(rl, pt); ctx.lineTo(rl, pb); ctx.lineTo(rr, pb); ctx.stroke();
+    ctx.fillStyle = '#e8eefb'; ctx.fillText(this.coldStandby?'Cold Standby Hazard h(t)':'Active Parallel Hazard h(t)', rl, 15);
+    ctx.strokeStyle = P.amber; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 1; i <= 80; i++) { const tv = (i / 80) * maxT; const hv = Math.min(yMaxH, hSysFn(tv)); if (i === 1) ctx.moveTo(rl + (tv / maxT) * (rr - rl), pb - (hv / yMaxH) * (pb - pt)); else ctx.lineTo(rl + (tv / maxT) * (rr - rl), pb - (hv / yMaxH) * (pb - pt)); }
+    ctx.stroke();
+  },
+  drawMixed() {
+    const P = getPalette();
+    document.getElementById('m6-psu-val').textContent = `${this.psuTh} h`;
+    document.getElementById('m6-pmp-val').textContent = `${this.pmpTh} h`;
+    const { ctx, w, h } = prepCanvas(document.getElementById('m6-mixed-canvas'));
+    const pl = 42, pr = w - 16, pt = 24, pb = h - 26, maxT = 2600;
+    const tx = v => pl + (v / maxT) * (pr - pl), ty = v => pb - v * (pb - pt);
+    ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, pb); ctx.lineTo(pr, pb); ctx.stroke();
+    const drawC = (fn, col, lw, dash = []) => {
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath();
+      for (let i = 0; i <= 100; i++) { const tv = (i / 100) * maxT; if (i === 0) ctx.moveTo(tx(tv), ty(fn(tv))); else ctx.lineTo(tx(tv), ty(fn(tv))); }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    const rPsu = tv => MathLib.wR(tv, this.psuTh, 1.0);
+    const rPar = tv => { const r = MathLib.wR(tv, this.pmpTh, 2.0); return this.ccf ? r : (2 * r - r * r); };
+    drawC(rPsu, P.amber, 1.8, [4, 4]);
+    drawC(rPar, P.emerald, 1.8, [4, 4]);
+    drawC(tv => rPsu(tv) * rPar(tv), P.red, 3);
+    ctx.fillStyle = '#e8eefb'; ctx.font = '600 11px Inter, sans-serif';
+    ctx.fillText('Dashed Amber = Power Supply | Dashed Green = 2 Pumps | Thick Red = Total Mixed System', pl + 6, 16);
+  },
+  tick(dt) {
+    if (App.currentMod !== 6 || !document.getElementById('m6-parallel').classList.contains('active')) return;
+    if (App.paused) return;
+    this.pulse += dt * 0.45 * App.speed;
+    this._frame=(this._frame||0)+1; if(this._frame%6===0) this.drawParallel();
+  },
+  init() {
+    this.renderModeInputs();
+    document.getElementById('m6-sb').oninput = e => { this.sb = Number(e.target.value); this.drawSeries(); };
+    document.getElementById('m6-sn').oninput = e => { this.sn = Number(e.target.value); this.renderModeInputs(); this.drawSeries(); };
+    ['m6-b1', 'm6-th1', 'm6-b2', 'm6-th2'].forEach(id => {
+      document.getElementById(id).oninput = () => {
+        this.b1 = Number(document.getElementById('m6-b1').value); this.th1 = Number(document.getElementById('m6-th1').value);
+        this.b2 = Number(document.getElementById('m6-b2').value); this.th2 = Number(document.getElementById('m6-th2').value);
+        this.drawParallel();
+      };
+    });
+    document.getElementById('m6-mode-active').onclick = e => { this.coldStandby = false; e.target.classList.add('active-toggle'); document.getElementById('m6-mode-cold').classList.remove('active-toggle'); this.drawParallel(); };
+    document.getElementById('m6-mode-cold').onclick = e => { this.coldStandby = true; e.target.classList.add('active-toggle'); document.getElementById('m6-mode-active').classList.remove('active-toggle'); this.drawParallel(); };
+    document.getElementById('m6-psu').oninput = e => { this.psuTh = Number(e.target.value); this.drawMixed(); };
+    document.getElementById('m6-pmp').oninput = e => { this.pmpTh = Number(e.target.value); this.drawMixed(); };
+    document.getElementById('m6-ccf').onchange = e => { this.ccf = e.target.checked; this.drawMixed(); };
+  }
+};
+
+/* ============================================================================
+   10. MODULE 7: 4-DIST DUEL, ALGEBRA STEPPER & 8-PROBLEM EXAM SOLVER
+   ============================================================================ */
+const Mod7 = {
+  wb: 2.0, ns: 380, ls: 0.65, tp: 100,
+  problems: [],
+
+  drawDuel() {
+    const P = getPalette();
+    document.getElementById('m7-wb-val').textContent = this.wb.toFixed(1);
+    document.getElementById('m7-ns-val').textContent = `${this.ns} h`;
+    document.getElementById('m7-ls-val').textContent = this.ls.toFixed(2);
+    document.getElementById('m7-tp-val').textContent = `${this.tp} h`;
+
+    const MTTF = 1000;
+    const wTh = MTTF / MathLib.gamma(1 + 1 / this.wb);
+    const lMu = Math.log(MTTF) - 0.5 * this.ls * this.ls; // Exact Lognormal mean pinning!
+
+    const dists = [
+      { n: 'Exponential', col: P.amber, pick: 'Random electronics', R: t => t <= 0 ? 1 : Math.exp(-t / MTTF), lam: () => 1 / MTTF },
+      { n: `Weibull (β=${this.wb.toFixed(1)})`, col: P.cyan, pick: 'Universal life data', R: t => MathLib.wR(t, wTh, this.wb), lam: t => MathLib.wLambda(t, wTh, this.wb) },
+      { n: `Normal (σ=${this.ns})`, col: P.emerald, pick: 'Tight wear-out', R: t => normalSF((t - MTTF) / this.ns), lam: t => { const z = (t - MTTF) / this.ns; const r = normalSF(z); return r>0 ? (MathLib.normPDF(z)/this.ns)/r : NaN; } },
+      { n: `Lognormal (s=${this.ls.toFixed(2)})`, col: P.violet, pick: 'Fatigue cracks', R: t => t <= 0 ? 1 : normalSF((Math.log(t) - lMu) / this.ls), lam: t => { if (t <= 1) return 0; const z = (Math.log(t) - lMu) / this.ls; const r = normalSF(z); return r>0 ? (MathLib.normPDF(z)/(t*this.ls))/r : NaN; } }
+    ];
+
+    document.getElementById('m7-tail-kpis').innerHTML = dists.map(d =>
+      `<div class="kpi"><div class="kpi-label" style="color:${d.col}">${d.n}</div><div class="kpi-val" style="font-size:15px;">${((1 - d.R(this.tp)) * 100).toFixed(2)}% failed @ ${this.tp}h</div><div class="kpi-note">${d.pick}</div></div>`
+    ).join('');
+
+    const { ctx, w, h } = prepCanvas(document.getElementById('m7-duel-canvas'));
+    const half = w / 2, minT = -300, maxT = 2200;
+    const drawSide = (x0, pw, title, isLam) => {
+      const pl = x0 + 40, pr = x0 + pw - 14, pt = 24, pb = h - 26;
+      const tx = v => pl + ((v - (isLam ? 0 : minT)) / (maxT - (isLam ? 0 : minT))) * (pr - pl);
+      const yMax=isLam?Math.max(.0045,...dists.flatMap(d=>Array.from({length:120},(_,i)=>d.lam((i+1)*maxT/120))).filter(Number.isFinite))*1.05:1.05;
+      const ty = v => pb - Math.min(1, v / yMax) * (pb - pt);
+      ctx.font='10px sans-serif';ctx.fillStyle=P.muted;
+      for(let j=0;j<=4;j++){const t=(isLam?0:minT)+j/4*(maxT-(isLam?0:minT));ctx.fillText(Math.round(t),Math.min(pr-24,tx(t)-8),pb+14);const y=j*yMax/4;ctx.fillText(isLam?y.toExponential(1):y.toFixed(2),x0+2,ty(y)+3);}
+      ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, pb); ctx.lineTo(pr, pb); ctx.stroke();
+      ctx.fillStyle = '#e8eefb'; ctx.font = '600 11px Inter, sans-serif'; ctx.fillText(title, pl, 16, Math.max(50,pr-pl));
+
+      // Shaded t < 0 Impossible Zone on R(t)
+      if (!isLam) {
+        ctx.fillStyle = 'rgba(248,113,113,0.14)'; ctx.fillRect(pl, pt, tx(0) - pl, pb - pt);
+        ctx.fillStyle = P.red; ctx.font = '700 9.5px JetBrains Mono, monospace'; ctx.fillText('t<0 Impossible!', pl + 3, pt + 12);
+      }
+      dists.forEach(d => {
+        ctx.strokeStyle = d.col; ctx.lineWidth = 2.1; ctx.beginPath();
+        for (let i = 1; i <= 120; i++) {
+          const tv = (isLam ? 0 : minT) + (i / 120) * (maxT - (isLam ? 0 : minT));
+          if (!isLam && tv < 0 && !d.n.startsWith('Normal')) continue;
+          const yv = isLam ? d.lam(tv) : d.R(tv);
+          if (i === 1 || (!isLam && tv >= 0 && tv < 25 && !d.n.startsWith('Normal'))) ctx.moveTo(tx(tv), ty(yv));
+          else ctx.lineTo(tx(tv), ty(yv));
+        }
+        ctx.stroke();
+      });
+      // Tail Magnifier Pin
+      ctx.strokeStyle = P.amber; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(tx(this.tp), pt); ctx.lineTo(tx(this.tp), pb); ctx.stroke(); ctx.setLineDash([]);
+    };
+    drawSide(0, half - 4, 'Reliability R(t) — All Pinned to MTTF = 1,000 h', false);
+    drawSide(half + 4, half - 4, 'Hazard Rate h(t) — Distinct Physical Stories', true);
+  },
+
+  setUnpack(target) {
+    const el = document.getElementById('m7-unpack-steps');
+    if (target === 't') {
+      el.innerHTML = `<strong>1.</strong> Start: R = exp(−(t/θ)^β)<br><strong>2.</strong> Take natural log (ln): ln(R) = −(t/θ)^β  <span class="c-amber">(Warning: R &lt; 1 ⇒ ln(R) is NEGATIVE!)</span><br><strong>3.</strong> Flip sign: −ln(R) = (t/θ)^β  <span class="c-emerald">(Now positive!)</span><br><strong>4.</strong> Raise to 1/β &amp; multiply by θ: <strong>t = θ · (−ln R)^(1/β)</strong>`;
+    } else if (target === 'th') {
+      el.innerHTML = `<strong>1.</strong> Start: −ln(R) = (t/θ)^β<br><strong>2.</strong> Raise to 1/β: (−ln R)^(1/β) = t / θ<br><strong>3.</strong> Solve for θ: <strong>θ = t / (−ln R)^(1/β)</strong>`;
+    } else {
+      el.innerHTML = `<strong>1.</strong> Start: −ln(R) = (t/θ)^β<br><strong>2.</strong> Take ln of BOTH sides: ln(−ln R) = β · ln(t/θ)<br><strong>3.</strong> Solve for β: <strong>β = ln(−ln R) / ln(t/θ)</strong>`;
+    }
+  },
+
+  makeProblems(randomize = false) {
+    const rInt = (a, b, s = 50) => a + Math.floor(Math.random() * ((b - a) / s + 1)) * s;
+    const th1 = randomize ? rInt(800, 1500, 100) : 1000, t1 = Math.round(th1 * 0.5);
+    const th2 = randomize ? rInt(400, 900, 100) : 500;
+    const th3 = randomize ? rInt(600, 1200, 100) : 800;
+    this.problems = [
+      {
+        id: 1, title: 'P1. Core Reliability R(t)',
+        prompt: `A bearing has θ = ${th1} h, β = 2.0. Find Reliability R(${t1} h) as a decimal.`,
+        ans: MathLib.wR(t1, th1, 2.0), type: 'R', meta: { th: th1, b: 2.0, t: t1 },
+        hints: [`Givens: t=${t1}, θ=${th1}, β=2.0`, `Use R(t) = exp[−(t/θ)^β]`, `R(${t1}) = exp[−(${t1}/${th1})²] = exp(−0.25)`, `Answer: ${MathLib.wR(t1, th1, 2.0).toFixed(4)}`],
+        vis: () => { App.switchMod(2); Mod2.setParams(2.0, th1, t1); }
+      },
+      {
+        id: 2, title: 'P2. B₁₀ Design Life Inversion',
+        prompt: `Power supply has θ = ${th2} h, β = 1.5. Find B₁₀ life (R = 0.90) in hours.`,
+        ans: MathLib.wDesignLife(0.90, th2, 1.5), type: 'time', meta: { th: th2, b: 1.5, R: 0.90 },
+        hints: [`Givens: R=0.90, θ=${th2}, β=1.5`, `Use t_d = θ·(−ln R)^(1/β)`, `t_d = ${th2}·(−ln 0.90)^(1/1.5)`, `Answer: ${MathLib.wDesignLife(0.90, th2, 1.5).toFixed(1)} h`],
+        vis: () => { App.switchMod(3); Mod3.preset(th2, 1.5); }
+      },
+      {
+        id: 3, title: 'P3. Gamma MTTF Calculation',
+        prompt: `Find MTTF (h) for θ = ${th1} h, β = 2.0 (Γ(1.5) = 0.8862).`,
+        ans: MathLib.wMTTF(th1, 2.0), type: 'mttf', meta: { th: th1, b: 2.0 },
+        hints: [`Givens: θ=${th1}, β=2.0`, `Use MTTF = θ·Γ(1 + 1/β)`, `MTTF = ${th1} × 0.8862`, `Answer: ${MathLib.wMTTF(th1, 2.0).toFixed(1)} h`],
+        vis: () => { App.switchMod(3); Mod3.preset(th1, 2.0); }
+      },
+      {
+        id: 4, title: 'P4. Burn-In Conditional Reliability',
+        prompt: `Chips have θ = ${th3} h, β = 0.7. After T₀ = 100 h burn-in, find R(500 | 100).`,
+        ans: MathLib.wCondR(500, 100, th3, 0.7), type: 'R', meta: { th: th3, b: 0.7 },
+        hints: [`Givens: t=500, T₀=100, θ=${th3}, β=0.7`, `R(t|T₀) = exp{−[((t+T₀)/θ)^β − (T₀/θ)^β]}`, `exp{−[(600/${th3})^0.7 − (100/${th3})^0.7]}`, `Answer: ${MathLib.wCondR(500, 100, th3, 0.7).toFixed(4)}`],
+        vis: () => { App.switchMod(4); Mod4.preset(0.7, th3, 100, 500); }
+      },
+      {
+        id: 5, title: 'P5. 3-Parameter Weibull Shift',
+        prompt: `Component has t₀ = 200 h, θ = ${th1} h, β = 2.0. Find 3-Parameter MTTF (h).`,
+        ans: MathLib.wMTTF(th1, 2.0, 200), type: 'mttf', meta: { th: th1, b: 2.0 },
+        hints: [`Givens: t₀=200, θ=${th1}, β=2.0`, `MTTF_3P = t₀ + θ·Γ(1 + 1/β)`, `200 + ${th1}×0.8862`, `Answer: ${MathLib.wMTTF(th1, 2.0, 200).toFixed(1)} h`],
+        vis: () => { App.switchMod(5); Object.assign(Mod5,{t0:200,th:th1,b:2,t:th1}); for(const [id,v] of [['m5-t0',200],['m5-th',th1],['m5-b',2],['m5-t',th1]])document.getElementById(id).value=v;Mod5.draw(); }
+      },
+      {
+        id: 6, title: 'P6. 2-Unit Active Parallel MTTF',
+        prompt: `Two identical active-parallel pumps each have θ = ${th1} h, β = 2.0. Find Parallel MTTF (h).`,
+        ans: MathLib.wMTTF(th1, 2.0) * (2 - Math.pow(2, -0.5)), type: 'time', meta: { th: th1, b: 2.0 },
+        hints: [`Single MTTF = ${MathLib.wMTTF(th1, 2.0).toFixed(1)} h`, `Gain Factor = 2 − 2^(−1/β) = 1.2929`, `MTTF_par = ${MathLib.wMTTF(th1, 2.0).toFixed(1)} × 1.2929`, `Answer: ${(MathLib.wMTTF(th1, 2.0) * (2 - Math.pow(2, -0.5))).toFixed(1)} h`],
+        vis: () => { App.switchMod(6); document.querySelector('[data-tab="m6-parallel"]').click();Object.assign(Mod6,{b1:2,b2:2,th1:th1,th2:th1,coldStandby:false});for(const id of ['m6-b1','m6-b2'])document.getElementById(id).value=2;for(const id of ['m6-th1','m6-th2'])document.getElementById(id).value=th1;document.getElementById('m6-mode-active').click(); }
+      },
+      {
+        id: 7, title: 'P7. Two-Point (β, θ) Identification',
+        prompt: `A bearing has R(200 h) = 0.90 and R(600 h) = 0.50. Find shape parameter β.`,
+        ans: Math.log(Math.log(0.50) / Math.log(0.90)) / Math.log(600 / 200), type: 'beta', meta: {},
+        hints: [`Givens: (200, 0.90) and (600, 0.50)`, `β = ln[ln(R₂)/ln(R₁)] / ln(t₂/t₁)`, `β = ln(−0.6931 / −0.1054) / ln(3)`, `Answer: ${(Math.log(Math.log(0.50) / Math.log(0.90)) / Math.log(3)).toFixed(3)}`],
+        vis: () => { App.switchMod(2); const b=Math.log(Math.log(.5)/Math.log(.9))/Math.log(3); Mod2.setParams(b,200/Math.pow(-Math.log(.9),1/b),200); }
+      },
+      {
+        id: 8, title: 'P8. Mixed-Unit Conversion (Years → Hours)',
+        prompt: `An industrial fan has θ = 2.0 years (1 yr = 8,760 h) and β = 1.0. Find Reliability R(8,760 h).`,
+        ans: Math.exp(-0.5), type: 'R', meta: { th: 17520, b: 1.0 },
+        hints: [`Convert θ = 2.0 yr × 8,760 = 17,520 h`, `Use R(t) = exp(−t/θ) since β=1`, `R = exp(−8760 / 17520) = exp(−0.5)`, `Answer: ${Math.exp(-0.5).toFixed(4)}`],
+        vis: () => { App.switchMod(2); Mod2.setParams(1.0,17520,8760); }
+      }
+    ];
+    this.renderProblems();
+  },
+
+  renderProblems() {
+    document.getElementById('m7-problems').innerHTML = this.problems.map((p, idx) => `
+      <div class="prob-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="color:#fff;">${p.title}</strong>
+          <div style="display:flex;gap:5px;">
+            <button class="btn sm" onclick="Mod7.makeProblems(true)">🎲 New Problem Set</button>
+            <button class="btn sm" onclick="Mod7.problems[${idx}].vis()">👁 Load Into Visualizer</button>
+          </div>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">${p.prompt}</div>
+        <div class="prob-inputs">
+          <input type="text" id="p-in-${idx}" placeholder="Answer...">
+          <button class="btn sm primary" onclick="Mod7.grade(${idx})">Check Answer</button>
+          <button class="btn sm" onclick="Mod7.nextHint(${idx})">💡 Next Hint (0/4)</button>
+          <span class="prob-res" id="p-res-${idx}"></span>
+        </div>
+        <div class="hint-ladder" id="p-hl-${idx}">
+          ${p.hints.map((h, hi) => `<div class="hint-step" id="p-h-${idx}-${hi}"><strong>Tier ${hi + 1}:</strong> ${h}</div>`).join('')}
+        </div>
+      </div>
+    `).join('');
+    this._hintCount = this.problems.map(() => 0);
+  },
+
+  nextHint(idx) {
+    const c = this._hintCount[idx];
+    if (c < 4) {
+      document.getElementById(`p-h-${idx}-${c}`).classList.add('open');
+      this._hintCount[idx]++;
+      const btn=document.querySelector(`[onclick="Mod7.nextHint(${idx})"]`); btn.textContent=`${this._hintCount[idx]===4?"Solution shown":"Next Hint"} (${this._hintCount[idx]}/4)`;btn.disabled=this._hintCount[idx]===4;
+    }
+  },
+
+  grade(idx) {
+    const p = this.problems[idx];
+    const input = document.getElementById(`p-in-${idx}`).value.trim();
+    const raw=input.replace(/,/g,'').replace(/%$/g,'').trim();
+    const val = Number(raw)/(p.type==='R'&&input.endsWith('%')?100:1);
+    const res = document.getElementById(`p-res-${idx}`);
+    if (!raw || !Number.isFinite(val) || (p.type!=='R'&&input.endsWith('%'))) { res.textContent = 'Enter a valid number'; res.style.color = 'var(--amber)'; return; }
+
+    const relErr = Math.abs(val - p.ans) / Math.max(1e-6, Math.abs(p.ans));
+    if (relErr <= 0.015) {
+      res.textContent = `✓ Correct! (${p.ans.toFixed(p.type === 'R' ? 4 : 2)})`;
+      res.style.color = 'var(--emerald)';
+      App.examsSolved.add(p.id); App.saveState(); App.updateProgress();
+      return;
+    }
+
+    // Smart Mistake Diagnostics
+    let diag = '✗ Try again — use Next Hint for step-by-step help.';
+    if (p.type === 'R' && Math.abs(val - (1 - p.ans)) < 0.02) {
+      diag = '✗ Complement Trap! You entered F(t) instead of R(t) = 1 − F(t).';
+    } else if (p.type === 'R' && Math.abs(val / 100 - p.ans) < 0.02) {
+      diag = '✗ Unit Mismatch! Enter as a decimal (e.g., 0.7788) instead of percentage.';
+    } else if (p.type === 'mttf' && p.meta.th && Math.abs(val - p.meta.th) < 5) {
+      diag = '✗ θ ≠ MTTF when β ≠ 1! Multiply θ by Γ(1 + 1/β).';
+    } else if (p.type === 'time' && p.meta.R && Math.abs(val - p.meta.th * Math.pow(-Math.log10(p.meta.R), 1 / p.meta.b)) / p.ans < 0.05) {
+      diag = '✗ Calculator Trap! You pressed log (base 10) instead of ln (natural log)!';
+    } else if (relErr <= 0.045) {
+      diag = '⚠ Very close (within 4%)! Check premature intermediate rounding—carry 4+ sig figs.';
+    }
+    res.textContent = diag; res.style.color = 'var(--red)';
+    if (!App.mistakeLog.includes(`${p.title}: ${diag}`)) {
+      App.mistakeLog.push(`${p.title}: ${diag}`);
+      document.getElementById('print-notes-box').innerHTML = App.mistakeLog.map(m => `<div>• ${m}</div>`).join('');
+    }
+  },
+
+  init() {
+    this.setUnpack('t');
+    this.makeProblems(false);
+    ['m7-wb', 'm7-ns', 'm7-ls', 'm7-tp'].forEach(id => {
+      document.getElementById(id).oninput = () => {
+        this.wb = Number(document.getElementById('m7-wb').value);
+        this.ns = Number(document.getElementById('m7-ns').value);
+        this.ls = Number(document.getElementById('m7-ls').value);
+        this.tp = Number(document.getElementById('m7-tp').value);
+        this.drawDuel();
+      };
+    });
+  }
+};
+
+/* ============================================================================
+   11. MODULE 8: REAL LAB DATA-TO-WEIBULL, CAPSTONE & CONCEPT MAP
+   ============================================================================ */
+const Mod8 = {
+  data: [
+    { t: 42, c: false }, { t: 78, c: false }, { t: 115, c: false }, { t: 140, c: false }, { t: 188, c: false },
+    { t: 200, c: true }, { t: 200, c: true }, { t: 200, c: true }
+  ],
+  incCens: true,
+
+  renderDataTable() {
+    document.getElementById('m8-data-body').innerHTML = this.data.map((row, i) => `
+      <tr>
+        <td class="mono">${i + 1}</td>
+        <td><input type="number" min="1" value="${row.t}" style="width:76px;" onchange="Mod8.data[${i}].t=Math.max(1,Number(this.value)||1);Mod8.fitAndDraw();"></td>
+        <td><select class="speed-select" onchange="Mod8.data[${i}].c=(this.value==='1');Mod8.fitAndDraw();">
+          <option value="0" ${!row.c ? 'selected' : ''}>Failed</option>
+          <option value="1" ${row.c ? 'selected' : ''}>Censored (Alive)</option>
+        </select></td>
+        <td><button class="btn sm" onclick="Mod8.data.splice(${i},1);Mod8.renderDataTable();Mod8.fitAndDraw();">✕</button></td>
+      </tr>
+    `).join('');
+  },
+
+  fitAndDraw() {
+    const P = getPalette();
+    const list = (this.incCens ? [...this.data] : this.data.filter(d => !d.c)).sort((a, b) => a.t - b.t || Number(a.c)-Number(b.c));
+    const N = list.length;
+    // Herd-Johnson Adjusted Ranks + Benard's Median Ranks
+    let prevOrder = 0;
+    const pts = [];
+    for (let i = 0; i < N; i++) {
+      if (!list[i].c) {
+        const revRank = N - i;
+        const inc = (N + 1 - prevOrder) / (1 + revRank);
+        const adjOrder = prevOrder + inc;
+        prevOrder = adjOrder;
+        const F = (adjOrder - 0.3) / (N + 0.4);
+        const x = Math.log(list[i].t);
+        const y = Math.log(-Math.log(1 - F));
+        pts.push({ t: list[i].t, F, x, y });
+      }
+    }
+    const failFit=msg=>{for(const id of ['m8-fit-b','m8-fit-th','m8-fit-r2','m8-fit-b10'])document.getElementById(id).textContent='—';document.getElementById('m8-fit-status').textContent=msg;const c=prepCanvas(document.getElementById('m8-plot-canvas'));c.ctx.fillStyle='#a3b2cf';c.ctx.font='13px sans-serif';c.ctx.fillText('Not enough distinct failures to fit.',15,30);};
+    if (pts.length < 2 || new Set(pts.map(p=>p.t)).size<2) {failFit('Enter at least two distinct positive failure times. Censored rows do not count as failures.');return;}
+    const mx = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+    const my = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+    let sxy = 0, sxx = 0, syy = 0;
+    pts.forEach(p => { sxy += (p.x - mx) * (p.y - my); sxx += (p.x - mx) ** 2; syy += (p.y - my) ** 2; });
+    const beta = sxy / Math.max(1e-9, sxx);
+    const intercept = my - beta * mx;
+    const theta = Math.exp(-intercept / beta);
+    if(!(beta>0&&Number.isFinite(theta)&&theta>0)){failFit("Fit is not identifiable for these data.");return;}
+    document.getElementById("m8-fit-status").textContent=`Rank regression: ${pts.length} observed failures from ${N} included records. Approximate fit, not maximum likelihood.`;
+    const r2 = (sxy * sxy) / Math.max(1e-9, sxx * syy);
+    const b10 = MathLib.wDesignLife(0.90, theta, beta);
+
+    document.getElementById('m8-fit-b').textContent = beta.toFixed(2);
+    document.getElementById('m8-fit-th').textContent = `${theta.toFixed(1)} h`;
+    document.getElementById('m8-fit-r2').textContent = r2.toFixed(4);
+    document.getElementById('m8-fit-b10').textContent = `${b10.toFixed(1)} h`;
+
+    // Weibull Probability Plot Canvas
+    const { ctx, w, h } = prepCanvas(document.getElementById('m8-plot-canvas'));
+    const pl = 48, pr = w - 16, pt = 22, pb = h - 28;
+    const minX = Math.min(...pts.map(p => p.x)) - 0.3, maxX = Math.max(Math.log(theta), ...pts.map(p => p.x)) + 0.3;
+    const minY = Math.min(-3.2,...pts.map(p=>p.y),beta*minX+intercept)-.15, maxY = Math.max(1.2,...pts.map(p=>p.y),beta*maxX+intercept)+.15;
+    const tx = v => pl + ((v - minX) / (maxX - minX)) * (pr - pl);
+    const ty = v => pb - ((v - minY) / (maxY - minY)) * (pb - pt);
+
+    ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, pb); ctx.lineTo(pr, pb); ctx.stroke();
+    // 63.2% line (y = 0)
+    ctx.strokeStyle = 'rgba(251,191,36,0.35)'; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(pl, ty(0)); ctx.lineTo(pr, ty(0)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = P.amber; ctx.font = '10px JetBrains Mono, monospace'; ctx.fillText('63.2% (y=0 → θ)', pl + 4, ty(0) - 4);
+
+    // Regression line
+    ctx.strokeStyle = P.cyan; ctx.lineWidth = 2.2; ctx.beginPath();
+    ctx.moveTo(tx(minX), ty(beta * minX + intercept));
+    ctx.lineTo(tx(maxX), ty(beta * maxX + intercept));
+    ctx.stroke();
+
+    // Data points
+    pts.forEach(p => {
+      ctx.fillStyle = P.emerald; ctx.beginPath(); ctx.arc(tx(p.x), ty(p.y), 4.5, 0, Math.PI * 2); ctx.fill();
+    });
+  },
+
+  buildCapstoneAndMap() {
+    const scenarios = [
+      {
+        title: 'Scenario 1: Drone ESC Boards (β = 0.6, θ = 800 h, Budget = $40/unit)',
+        desc: 'Early solder defects are causing about 17% field failures in the first 50 hours. Which low-cost lever directly screens early defects?',
+        opts: [
+          { t: '24-hr Factory Burn-In ($8/unit)', ok: true, fb: 'Winner! Because β = 0.6 < 1 (Lemon Filter), a cheap 24-hr burn-in weeds out early defects and lifts 50-hr reliability dramatically.' },
+          { t: 'Add a 2nd Parallel ESC ($40/unit)', ok: false, fb: 'Within budget but uses the entire budget and adds weight. Burn-in costs less; compare mission reliability, yield and cost before choosing.' },
+          { t: 'Increase housing thickness ($25/unit)', ok: false, fb: 'Doesn’t fix early solder defects.' }
+        ]
+      },
+      {
+        title: 'Scenario 2: Brake Pad Fleet (β = 3.8, θ = 2,000 h)',
+        desc: 'Customers complain pads wear out tightly around 1,800 h. A junior engineer suggests 200-hr factory burn-in. What do you do?',
+        opts: [
+          { t: 'Approve 200-hr burn-in', ok: false, fb: 'Disaster! For β = 3.8 (wear-out), burn-in literally grinds off 10% of the brake pad before shipping!' },
+          { t: 'Reject burn-in; upgrade pad compound to raise θ', ok: true, fb: 'Correct! For this ideal wear-out model (β>1), burn-in reduces remaining mission reliability; instead improve material/design to increase θ or schedule preventive replacement before B₁₀.' }
+        ]
+      },
+      {
+        title: 'Scenario 3: Satellite Telemetry Radio (β = 1.0, θ = 5,000 h)',
+        desc: 'You must raise 1,000-hr mission reliability from 81.9% to >96%. You cannot change the radiation environment.',
+        opts: [
+          { t: 'Run 500-hr burn-in before launch', ok: false, fb: 'Useless! β = 1.0 is memoryless—burn-in gives 0.0% reliability gain.' },
+          { t: 'Add a 2nd Active Parallel Radio', ok: true, fb: 'Spot on! R_par(1000) = 1 − (1 − 0.819)² = 96.7%—exceeding the 96% target!' }
+        ]
+      }
+    ];
+    document.getElementById('m8-cap-list').innerHTML = scenarios.map((s, si) => `
+      <div class="prob-card">
+        <div style="font-weight:700;color:#fff;margin-bottom:4px;">${s.title}</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">${s.desc}</div>
+        <div class="chip-row">${s.opts.map((o, oi) => `<button class="chip" onclick="checkPOE('cap-fb-${si}', ${o.ok}, '${o.fb.replace(/'/g, "\\'")}')">${o.t}</button>`).join('')}</div>
+        <div id="cap-fb-${si}" style="font-size:12px;"></div>
+      </div>
+    `).join('');
+
+    document.getElementById('m8-cmap').innerHTML = MODULES.map(m => `
+      <button class="cmap-node" onclick="App.switchMod(${m.id})">
+        <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--cyan);font-weight:700;">MODULE ${m.id}</div>
+        <div style="font-weight:700;margin:2px 0;">${m.title}</div>
+        <div style="font-size:11px;color:var(--muted);">${m.sub}</div>
+      </button>
+    `).join('');
+  },
+
+  init() {
+    this.renderDataTable();
+    this.buildCapstoneAndMap();
+    document.getElementById('m8-inc-cens').onchange = e => { this.incCens = e.target.checked; this.fitAndDraw(); };
+    document.getElementById('m8-add-row').onclick = () => { this.data.push({ t: 150, c: false }); this.renderDataTable(); this.fitAndDraw(); };
+    document.getElementById('m8-reset-data').onclick = () => {
+      this.data = [{ t: 42, c: false }, { t: 78, c: false }, { t: 115, c: false }, { t: 140, c: false }, { t: 188, c: false }, { t: 200, c: true }, { t: 200, c: true }, { t: 200, c: true }];
+      this.renderDataTable(); this.fitAndDraw();
+    };
+  }
+};
+
+/* ============================================================================
+   12. GLOBAL BOOTSTRAP, SAFE SHORTCUTS & SINGLE RAF LOOP
+   ============================================================================ */
+function normalSF(z){if(z===0)return .5;if(z<0)return 1-normalSF(-z);const x=z/Math.SQRT2,t=1/(1+.3275911*x);return .5*(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);}
+function drawLognormal(){const med=Number(document.getElementById('ln-med').value),sd=Number(document.getElementById('ln-s').value),t=Number(document.getElementById('ln-t').value),out=document.getElementById('ln-steps');const {ctx,w,h}=prepCanvas(document.getElementById('ln-plot'));if(!(med>0&&sd>=.01&&sd<=3&&t>0&&[med,sd,t].every(Number.isFinite))){out.textContent='Enter positive median and mission time, and 0.01 ≤ s ≤ 3.';return;}const z=Math.log(t/med)/sd,R=normalSF(z),F=normalSF(-z);out.innerHTML=`1. μ = ln(${med}) = ${Math.log(med).toFixed(4)}<br>2. z = ln(${t}/${med}) / ${sd} = ${z.toFixed(4)}<br>3. F(t) = Φ(z) = ${F.toFixed(5)} (${(100*F).toFixed(2)}% failed)<br>4. R(t) = 1 − F(t) = ${R.toFixed(5)} (${(100*R).toFixed(2)}% survive)<br>Mean = ${ (med*Math.exp(sd*sd/2)).toFixed(2)} h; median = ${med} h.`;const P=getPalette(),l=45,r=w-18,top=25,b=h-32,max=Math.max(t*1.15,med*Math.exp(2.2*sd)),mode=med*Math.exp(-sd*sd),f=x=>x<=0?0:MathLib.normPDF(Math.log(x/med)/sd)/(x*sd),peak=f(mode)*1.1,X=x=>l+x/max*(r-l),Y=y=>b-y/peak*(b-top);const xs=[0,...Array.from({length:500},(_,i)=>med*Math.exp(-sd*sd-7*sd+(i/499)*(Math.log(max/med)+sd*sd+7*sd))),mode,t,max].filter(x=>x>=0&&x<=max).sort((a,b)=>a-b);ctx.strokeStyle=P.grid;ctx.beginPath();ctx.moveTo(l,top);ctx.lineTo(l,b);ctx.lineTo(r,b);ctx.stroke();ctx.fillStyle='rgba(56,189,248,.25)';ctx.beginPath();ctx.moveTo(l,b);for(const x of xs.filter(x=>x<=t))ctx.lineTo(X(x),Y(f(x)));ctx.lineTo(X(t),b);ctx.fill();ctx.strokeStyle=P.cyan;ctx.lineWidth=2;ctx.beginPath();xs.forEach((x,i)=>i?ctx.lineTo(X(x),Y(f(x))):ctx.moveTo(X(x),Y(f(x))));ctx.stroke();for(const [x,c,label] of [[med,P.amber,'Median'],[t,P.emerald,'Mission t']]){ctx.strokeStyle=c;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(X(x),top);ctx.lineTo(X(x),b);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=c;ctx.font='11px sans-serif';ctx.fillText(label,Math.min(r-65,X(x)+4),label==='Median'?14:25);}ctx.fillStyle=P.muted;ctx.fillText('0',l,b+15);ctx.fillText(max.toPrecision(3)+' h',r-55,b+15);}
+function redrawActiveModule() {
+  switch (App.currentMod) {
+    case 1: Mod1.draw(); break;
+    case 2: if(document.getElementById("m2-curves").classList.contains("active")) Mod2.draw(); else Mod2.drawBathtub(); break;
+    case 3: Mod3.draw(); break;
+    case 4: Mod4.draw(); break;
+    case 5: Mod5.draw(); break;
+    case 6: if(document.getElementById("m6-series").classList.contains("active")) Mod6.drawSeries(); else if(document.getElementById("m6-parallel").classList.contains("active")) Mod6.drawParallel(); else Mod6.drawMixed(); break;
+    case 7: if(document.getElementById("m7-duel").classList.contains("active")) {Mod7.drawDuel();drawLognormal();} break;
+    case 8: if(document.getElementById("m8-data").classList.contains("active")) Mod8.fitAndDraw(); break;
+  }
+}
+
+function initShell() {
+  App.loadState();
+  const nav = document.getElementById('nav-list');
+  nav.innerHTML = MODULES.map(m => `
+    <button class="nav-btn ${m.id === 0 ? 'active' : ''}" data-mod="${m.id}">
+      <span class="nav-num">${m.id}</span>
+      <span class="nav-text"><div class="nav-title">${m.title}</div><div class="nav-sub">${m.sub}</div></span>
+      <span class="nav-check">✓</span>
+    </button>
+  `).join('');
+  nav.querySelectorAll('.nav-btn').forEach(b => { b.onclick = () => App.switchMod(Number(b.dataset.mod)); });
+
+  // Drawer toggle for split-screen (<1024px)
+  document.getElementById('btn-drawer').onclick = () => {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebar-backdrop').classList.toggle('open');
+  };
+  document.getElementById('sidebar-backdrop').onclick = () => App.closeDrawer();
+
+  document.getElementById('btn-play-pause').onclick = () => App.togglePause();
+  document.getElementById('btn-step-one').onclick = () => { if (App.currentMod === 1) Mod1.stepOne(); };
+  document.getElementById('sim-speed').onchange = e => { App.speed = Number(e.target.value); };
+  document.getElementById('mode-concept-btn').onclick = () => App.setMode('concept');
+  document.getElementById('mode-exam-btn').onclick = () => App.setMode('exam');
+  document.getElementById('btn-cb-toggle').onclick = e => {
+    document.body.classList.toggle('cb-safe');
+    e.target.classList.toggle('active-toggle', document.body.classList.contains('cb-safe'));
+    redrawActiveModule();
+  };
+  document.getElementById('btn-print').onclick = () => window.print();
+
+  // Sub-tabs
+  document.querySelectorAll('.subtabs').forEach(bar => {
+    bar.querySelectorAll('.subtab-btn').forEach(btn => {
+      btn.onclick = () => {
+        bar.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const parent = bar.parentElement;
+        parent.querySelectorAll('.subtab-pane').forEach(p => p.classList.remove('active'));
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        requestAnimationFrame(() => redrawActiveModule());
+      };
+    });
+  });
+
+  // Safe Keyboard Shortcuts (ignores inputs/selects/contenteditable)
+  window.addEventListener('keydown', e => {
+    const tag = e.target.tagName;
+    if (e.ctrlKey || e.metaKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || e.target.isContentEditable) return;
+    if (e.key >= '0' && e.key <= '8') App.switchMod(Number(e.key));
+    else if (e.code === 'Space') { e.preventDefault(); App.togglePause(); }
+    else if (e.key.toLowerCase() === 'm') App.setMode(App.mode === 'concept' ? 'exam' : 'concept');
+  });
+
+  if (typeof ResizeObserver!=="undefined") {const ro = new ResizeObserver(() => redrawActiveModule()); document.querySelectorAll(".canvas-box").forEach(el => ro.observe(el));} else window.addEventListener("resize",redrawActiveModule);
+  App.updateProgress();
+}
+
+let lastTime = 0;
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+  lastTime = ts;
+  if (!document.hidden) {
+    Mod1.tick(dt);
+    Mod6.tick(dt);
+  }
+  App.rafId = requestAnimationFrame(loop);
+}
+
+window.onload = function () {
+  initShell();
+  initTooltipsAndCard();
+  Mod1.init(); Mod2.init(); Mod3.init(); Mod4.init(); Mod5.init(); Mod6.init(); Mod7.init(); Mod8.init();
+  for(const id of ["ln-med","ln-s","ln-t"])document.getElementById(id).addEventListener("input",drawLognormal);
+  document.getElementById("btn-step-one").disabled=true;document.getElementById("btn-play-pause").disabled=true;
+  for(let i=0;i<9;i++){const nav=document.createElement("div");nav.className="study-next";nav.innerHTML=`${i?`<button class="btn" onclick="App.switchMod(${i-1})">← Previous module</button>`:"<span></span>"}${i<8?`<button class="btn primary" onclick="App.switchMod(${i+1})">Next module →</button>`:'<button class="btn" onclick="App.switchMod(0)">Return to start</button>'}`;document.getElementById(`mod-${i}`).append(nav);}
+  redrawActiveModule();
+  if (App.rafId) cancelAnimationFrame(App.rafId);
+  App.rafId = requestAnimationFrame(loop);
+};
+</script>
+</body>
+</html>
