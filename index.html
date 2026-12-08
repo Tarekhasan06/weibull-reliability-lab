@@ -132,6 +132,23 @@
   /* Main Area */
   .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
+  /* Solution Handbook banner */
+  .handbook-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 10px 18px; border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.16), rgba(251, 191, 36, 0.04));
+    color: var(--text); font-size: 13px;
+  }
+  .handbook-banner .hb-text strong { color: var(--amber); }
+  .handbook-banner .hb-text span { color: var(--muted); margin-left: 6px; }
+  .handbook-banner a.hb-link {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px;
+    background: var(--amber); color: #1a1205; font-weight: 700; font-size: 12.5px; text-decoration: none;
+  }
+  .handbook-banner a.hb-link:hover { filter: brightness(1.08); }
+  .handbook-banner a.hb-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media print { .handbook-banner { display: none; } }
+
   /* Sticky Top Bar */
   .topbar {
     position: sticky; top: 0; z-index: 40;
@@ -408,6 +425,10 @@
 
   <!-- Main Column -->
   <div class="main-wrap">
+    <div class="handbook-banner" role="region" aria-label="Solution Handbook">
+      <div class="hb-text"><strong>📘 Solution Handbook</strong><span>Solutions folder on Google Drive</span></div>
+      <a class="hb-link" href="https://drive.google.com/drive/folders/1nod2c49CalusEp0o2w9gzFe7RzmC35Kt?usp=sharing" target="_blank" rel="noopener noreferrer">Open Solution Handbook ↗</a>
+    </div>
     <header class="topbar">
       <div class="top-left">
         <button class="btn sm drawer-btn" id="btn-drawer" aria-label="Toggle Menu">☰ Modules</button>
